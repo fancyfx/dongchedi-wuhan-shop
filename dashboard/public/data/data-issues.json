@@ -700,9 +700,9 @@
     "cash_price_wan": 2.89,
     "price": 2.89,
     "detail_shop_id": "225430",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1790942819",
+    "sale_status": "reserved",
+    "product_status": 5,
+    "status_modify_time": "1795923815",
     "is_local_wuhan": false,
     "logistics_fee_yuan": 1300,
     "logistics_fee_source": "api",
@@ -819,7 +819,7 @@
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "added",
+    "ingest_status": "reserved",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -1273,139 +1273,6 @@
       "note": "数据不足，不参与评分"
     },
     "ingest_status": "updated_price",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
-    "sku": "357202120",
-    "title": "传祺GS8 2017款 320T 两驱豪华智联版 7座",
-    "shop_id": "225430",
-    "shop_name": "懂车帝汽车商城•重庆旗舰店",
-    "shop_short_name": "重庆旗舰店",
-    "series": "传祺GS8",
-    "brand": "传祺",
-    "mileage_wan": 6.55,
-    "model_year": 2017,
-    "plate_year": 2017,
-    "year": "2017年/6.55万公里",
-    "city": "重庆",
-    "tags": [
-      "0.4万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/bedf5ea2dd5f4824803c7faa2229b0fc~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476230&x-signature=9va1uqiHmIYDrv8f0qTZHbjPsIA%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357202120&shop_id=225430",
-    "list_price_wan": 3.59,
-    "first_registration_time": "1487779200",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 3790000,
-    "cash_price_str": "3.79",
-    "cash_price_wan": 3.79,
-    "price": 3.79,
-    "detail_shop_id": "225430",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1794205214",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1300,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1800,
-    "landed_extra_wan": 0.18,
-    "delivery_eta": "3-5日送达",
-    "landed_price_wan": 3.97,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 3.79,
-    "effective_price_wan": 3.97,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "广汽传祺",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "",
-      "sources": [],
-      "found": false
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 3.79,
-      "effective_price_wan": 3.97,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -5005,165 +4872,6 @@
     "wuhan_rank": null
   },
   {
-    "sku": "300026557",
-    "title": "领克03 2019款 改款 2.0TD 自动劲版",
-    "shop_id": "175870",
-    "shop_name": "懂车帝汽车商城•郑州仓",
-    "shop_short_name": "郑州仓",
-    "series": "领克03",
-    "brand": "领克",
-    "mileage_wan": 4.57,
-    "model_year": 2019,
-    "plate_year": 2020,
-    "year": "2020年/4.57万公里",
-    "city": "郑州",
-    "tags": [
-      "0.6万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/4e7ff642957641609d775fd5b4887ccd~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476219&x-signature=wClSe85LN%2FcIszz0Vd%2FoOL0joeY%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300026557&shop_id=175870",
-    "list_price_wan": 5.69,
-    "first_registration_time": "1600012800",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 5690000,
-    "cash_price_str": "5.69",
-    "cash_price_wan": 5.69,
-    "price": 5.69,
-    "detail_shop_id": "175870",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1794909420",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1200,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1700,
-    "landed_extra_wan": 0.17,
-    "delivery_eta": "1-3日送达",
-    "landed_price_wan": 5.86,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 5.69,
-    "effective_price_wan": 5.86,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "领克（吉利控股）",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "运动家轿操控与质感好评。槽点：后排头部空间、双离合顿挫、胎噪、保养贵。",
-      "pros": [
-        "操控运动",
-        "质感配置好"
-      ],
-      "cons": [
-        "后排头部空间",
-        "双离合/换挡顿挫",
-        "胎噪",
-        "保养贵"
-      ],
-      "drawbacks": [
-        "后排头部空间",
-        "双离合/换挡顿挫",
-        "胎噪",
-        "保养贵"
-      ],
-      "sources": [
-        {
-          "title": "领克03口碑检索（汽车之家）",
-          "url": "https://sou.autohome.com.cn/zonghe?q=%E9%A2%86%E5%85%8B03+%E5%8F%A3%E7%A2%91"
-        },
-        {
-          "title": "紧凑型车口碑榜含领克03（汽车之家）",
-          "url": "https://k.autohome.com.cn/a1/"
-        }
-      ],
-      "found": true,
-      "cons_note": null
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 5.69,
-      "effective_price_wan": 5.86,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
     "sku": "300010648",
     "title": "牛仔 2025款 1.5TD 潮玩版",
     "shop_id": "64909",
@@ -5309,8 +5017,7 @@
     "year": "2020年/8.90万公里",
     "city": "武汉",
     "tags": [
-      "0.6万首付",
-      "直降2000元"
+      "0.6万首付"
     ],
     "badges": [
       "直营"
@@ -5319,9 +5026,9 @@
     "source_type": "2",
     "source_type_name": "自营-个人",
     "fuel_form": "1",
-    "cover": "https://p9-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ad9a10413db2444197d5a7421e0c2af6~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796402137&x-signature=WRh8ARB3iNjiD%2BzCn2uoYSTekMU%3D&psm=motor.sh.pack",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ad9a10413db2444197d5a7421e0c2af6~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797213188&x-signature=wwTUMuTThfkg6j2vvlYTavxKzhM%3D&psm=motor.sh.pack",
     "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357230340&shop_id=118608",
-    "list_price_wan": 5.69,
+    "list_price_wan": 5.79,
     "first_registration_time": "1593273600",
     "price_type": "现金价",
     "prefix": "现金价",
@@ -5330,9 +5037,9 @@
     "cash_price_wan": 5.99,
     "price": 5.99,
     "detail_shop_id": "118608",
-    "sale_status": "reserved",
-    "product_status": 5,
-    "status_modify_time": "1795878978",
+    "sale_status": "on_sale",
+    "product_status": 1,
+    "status_modify_time": "1795926477",
     "specs": {
       "features": {},
       "specs_found": false,
@@ -5414,7 +5121,7 @@
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "reserved",
+    "ingest_status": "restored_on_sale",
     "display": false,
     "is_local_wuhan": true,
     "shop_short_name": "武汉店",
@@ -5427,7 +5134,8 @@
     "landed_price_wan": 5.99,
     "wuhan_library_rank": null,
     "wuhan_display": false,
-    "wuhan_rank": null
+    "wuhan_rank": null,
+    "delivery_eta": "送达时间咨询顾问"
   },
   {
     "sku": "300032344",
@@ -5884,138 +5592,6 @@
       "note": "数据不足，不参与评分"
     },
     "ingest_status": "added",
-    "display": false,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
-    "sku": "357617140",
-    "title": "宝骏RS-3 2019款 1.5L 手动 24小时在线豪华型",
-    "shop_id": "225430",
-    "shop_name": "懂车帝汽车商城•重庆旗舰店",
-    "shop_short_name": "重庆旗舰店",
-    "series": "宝骏RS-3",
-    "brand": "宝骏RS-3",
-    "mileage_wan": 3.04,
-    "model_year": 2019,
-    "plate_year": 2021,
-    "year": "2021年/3.04万公里",
-    "city": "重庆",
-    "tags": [
-      "0.5万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/eb16b0523353409ab329dc90f38b8b1e~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796954009&x-signature=005X34lggm6g7gW6a%2F%2FVGoU4PEU%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357617140&shop_id=225430",
-    "list_price_wan": 2.46,
-    "first_registration_time": "1613923200",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 2460000,
-    "cash_price_str": "2.46",
-    "cash_price_wan": 2.46,
-    "price": 2.46,
-    "detail_shop_id": "225430",
-    "sale_status": "reserved",
-    "product_status": 5,
-    "status_modify_time": "1795855448",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1300,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1800,
-    "landed_extra_wan": 0.18,
-    "delivery_eta": "3-5日送达",
-    "landed_price_wan": 2.64,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 2.46,
-    "effective_price_wan": 2.64,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "宝骏RS-3",
-    "manufacturer_inferred": true,
-    "owner_reviews": {
-      "summary": "",
-      "sources": [],
-      "found": false
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 2.46,
-      "effective_price_wan": 2.64,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "reserved",
     "display": false,
     "wuhan_display": false,
     "wuhan_rank": null
