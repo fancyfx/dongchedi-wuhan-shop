@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0-exact-trim",
-  "generated_at": "2026-11-30",
+  "generated_at": "2026-12-01",
   "configuration_policy": "new-full-config-only; AutoHome exact-trim parameters only; legacy shards/approximate config forbidden",
   "trim_files": [
     "specs/exact-trims-auto.json"
@@ -185,6 +185,11 @@
     "300033922": "trim_ah_a8c866bb8cf2",
     "300033925": "trim_ah_7035e520e9f8",
     "300033928": "trim_ah_f051bc9a5520",
+    "300034053": "trim_ah_88573516e988",
+    "300034203": "trim_ah_05a85105da45",
+    "300034318": "trim_ah_c1466e396eb2",
+    "300034339": "trim_ah_e2934e0d7a07",
+    "300034344": "trim_ah_9acdd2803100",
     "356579334": "trim_ah_52e650259dca",
     "356587369": "trim_ah_65cc2ca01f54",
     "356595514": "trim_ah_b54783a72b96",
@@ -255,6 +260,7 @@
     "357100389": "trim_ah_c27f4995223c",
     "357100614": "trim_ah_f1f929a49c0f",
     "357107727": "trim_ah_a764b76f6200",
+    "357109368": "trim_ah_0fe9e0434ffc",
     "357109426": "trim_ah_88f53f9eff88",
     "357127553": "trim_ah_24c057eca73e",
     "357140215": "trim_ah_3fed01484df6",
@@ -556,6 +562,7 @@
     "357570885": "trim_ah_ab07841be677",
     "357572113": "trim_ah_f560c602f929",
     "357572116": "trim_ah_741ac060191d",
+    "357573316": "trim_ah_01160b55ebcd",
     "357573662": "trim_ah_973f4cc7de63",
     "357573760": "trim_ah_976344fcfc44",
     "357574214": "trim_ah_a940307de87f",
@@ -601,6 +608,7 @@
     "357604704": "trim_ah_e86ae3781955",
     "357605520": "trim_ah_45152abc591f",
     "357606536": "trim_ah_3dc30176202f",
+    "357607932": "trim_ah_002652fa4e62",
     "357607933": "trim_ah_78c162dfa9db",
     "357612675": "trim_ah_40b9f06923a2",
     "357615260": "trim_ah_0fb788a973aa",
@@ -662,6 +670,7 @@
     "357653540": "trim_ah_826da00fff07",
     "357653704": "trim_ah_e6c85a68ed02",
     "357653728": "trim_ah_d0712070e2af",
+    "357655194": "trim_ah_62c88e851a96",
     "357655664": "trim_ah_317efc150f02",
     "357657018": "trim_ah_b18fae2c5b80",
     "357657995": "trim_ah_02717af18dc9",
@@ -672,6 +681,7 @@
     "357662367": "trim_ah_d49c8563fd85",
     "357662397": "trim_ah_c3a9309ba76a",
     "357663117": "trim_ah_b85fc0e94099",
+    "357664303": "trim_ah_e7fdcbf12f53",
     "357667118": "trim_ah_768659986aa1",
     "357667121": "trim_ah_4badcda2aef7",
     "357667122": "trim_ah_08f6a265903b",
@@ -685,7 +695,17 @@
     "357668639": "trim_ah_49af0922e736",
     "357673216": "trim_ah_7b94aaafbde1",
     "357673518": "trim_ah_d294cd96e298",
+    "357679519": "trim_ah_59f5b468634f",
+    "357679546": "trim_ah_e3d78ea16d34",
     "357681647": "trim_ah_494ea471ab35",
-    "357682199": "trim_ah_a9a14a002ff1"
+    "357682199": "trim_ah_a9a14a002ff1",
+    "357687297": "trim_ah_6daf9b42ebeb",
+    "357688682": "trim_ah_7e6c032a15b5",
+    "357689819": "trim_ah_0b9a5cf58f4f",
+    "357689932": "trim_ah_83e8618ef9ff",
+    "357690024": "trim_ah_5e0a1ab8f05c",
+    "357691071": "trim_ah_64f4bec762e1",
+    "357698588": "trim_ah_7c16e64b65aa",
+    "357708447": "trim_ah_dd05282dc36f"
   }
 }
