@@ -52,7 +52,7 @@
   "sort_preference": "v3_2_suv_first_modern_cabin_with_dmi_top30",
   "notes": "算法版本 v3.2.0（双榜独立严选 · 武汉榜 + 全国榜）。全国直营在库 526 台（在售 516 / 锁单隐藏 10），四大铁律否决 112 台（新能源26/三缸49/干式双离合39），合格参评 352 台（武汉本地 126 台），分别展示武汉榜 Top 30 与全国榜 Top 30。",
   "sort_method": "ranking_v3_2_suv_cabin_and_tiered_hybrid",
-  "ranked_at": "2026-12-01T09:49:34+08:00",
+  "ranked_at": "2026-12-02T09:45:46+08:00",
   "ranked_count": 30,
   "sort_weights": {
     "config": 0.28,
@@ -200,7 +200,7 @@
   "excluded_over_budget_cash_count": 6,
   "excluded_over_budget_cash_file": "data/excluded-over-budget-cash.json",
   "price_refresh_file": "data/price-refresh-detail.json",
-  "data_issue_count": 40,
+  "data_issue_count": 34,
   "data_quality_policy": {
     "exact_trim_only": true,
     "min_config_coverage": 0.6,
@@ -212,15 +212,15 @@
   "configuration_refresh_mode": "local_only",
   "configuration_refresh_command": "python3 scripts/local_refresh.py",
   "legacy_configuration_compatible": false,
-  "library_scored_count": 383,
-  "below_display_count": 470,
+  "library_scored_count": 384,
+  "below_display_count": 476,
   "display_limit": 30,
-  "display_score_floor": 79.5,
+  "display_score_floor": 79.7,
   "ingest_score_threshold": 79.5,
-  "ingest_at": "2026-12-01T09:49:34+08:00",
-  "on_sale_count": 525,
-  "reserved_count": 15,
-  "vetoed_count": 111,
+  "ingest_at": "2026-12-02T09:45:46+08:00",
+  "on_sale_count": 522,
+  "reserved_count": 18,
+  "vetoed_count": 109,
   "veto_breakdown": {
     "ev_phev": 26,
     "bev": 24,
@@ -250,7 +250,7 @@
       "kind": "直营仓",
       "is_local": false,
       "logistics_fee_yuan": 750,
-      "inventory_count": 6,
+      "inventory_count": 7,
       "top_count": 0
     },
     {
@@ -272,7 +272,7 @@
       "kind": "直营仓",
       "is_local": false,
       "logistics_fee_yuan": 1180,
-      "inventory_count": 32,
+      "inventory_count": 35,
       "top_count": 0
     },
     {
@@ -283,8 +283,8 @@
       "kind": "直营仓",
       "is_local": false,
       "logistics_fee_yuan": 1200,
-      "inventory_count": 56,
-      "top_count": 2
+      "inventory_count": 55,
+      "top_count": 3
     },
     {
       "shop_id": "225430",
@@ -294,8 +294,8 @@
       "kind": "直营大店",
       "is_local": false,
       "logistics_fee_yuan": 1300,
-      "inventory_count": 149,
-      "top_count": 14
+      "inventory_count": 147,
+      "top_count": 13
     },
     {
       "shop_id": "183004",
@@ -304,8 +304,8 @@
       "city": "成都",
       "kind": "直营仓",
       "is_local": false,
-      "logistics_fee_yuan": 1300,
-      "inventory_count": 2,
+      "logistics_fee_yuan": 2000,
+      "inventory_count": 1,
       "top_count": 0
     }
   ],
@@ -317,10 +317,10 @@
       "subtitle": "武汉本地直营 · 免物流直提",
       "data_file": "listings-ranked-wuhan.json",
       "inventory_count": 193,
-      "on_sale_count": 190,
-      "reserved_count": 3,
+      "on_sale_count": 189,
+      "reserved_count": 4,
       "vetoed_count": 46,
-      "eligible_count": 140,
+      "eligible_count": 139,
       "ranked_count": 30,
       "display_limit": 30,
       "display_score_floor": 71.7
@@ -331,16 +331,16 @@
       "subtitle": "全国官方直营 · 到汉统一比价",
       "data_file": "listings-ranked.json",
       "inventory_count": 540,
-      "on_sale_count": 525,
-      "reserved_count": 15,
-      "vetoed_count": 111,
-      "eligible_count": 383,
+      "on_sale_count": 522,
+      "reserved_count": 18,
+      "vetoed_count": 109,
+      "eligible_count": 384,
       "ranked_count": 30,
       "display_limit": 30,
-      "display_score_floor": 79.5
+      "display_score_floor": 79.7
     }
   },
   "wuhan_ranked_count": 30,
-  "wuhan_eligible_count": 140,
+  "wuhan_eligible_count": 139,
   "wuhan_display_score_floor": 71.7
 }
