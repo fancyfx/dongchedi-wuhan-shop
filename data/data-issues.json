@@ -267,139 +267,6 @@
     "wuhan_rank": null
   },
   {
-    "sku": "300030191",
-    "title": "CLEVER 2022款 311km 元气啵啵版",
-    "shop_id": "175870",
-    "shop_name": "懂车帝汽车商城•郑州仓",
-    "shop_short_name": "郑州仓",
-    "series": "CLEVER",
-    "brand": "比亚迪",
-    "mileage_wan": 2.83,
-    "model_year": 2022,
-    "plate_year": 2023,
-    "year": "2023年/2.83万公里",
-    "city": "郑州",
-    "tags": [
-      "0.6万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "4",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/79ffcc03c20d4bfa9f3809ee03d5848c~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476223&x-signature=jxrI69lG1MjQg5mGRXeOwVb3gT8%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300030191&shop_id=175870",
-    "list_price_wan": 2.98,
-    "first_registration_time": "1687795200",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 2980000,
-    "cash_price_str": "2.98",
-    "cash_price_wan": 2.98,
-    "price": 2.98,
-    "detail_shop_id": "175870",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1795149608",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1200,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1700,
-    "landed_extra_wan": 0.17,
-    "delivery_eta": "1-3日送达",
-    "landed_price_wan": 3.15,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 2.98,
-    "effective_price_wan": 3.15,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "比亚迪",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "",
-      "sources": [],
-      "found": false
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 2.98,
-      "effective_price_wan": 3.15,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
     "sku": "300016225",
     "title": "荣威i5 2022款 1.5L CVT安心版",
     "shop_id": "175870",
@@ -1088,139 +955,6 @@
       "note": "数据不足，不参与评分"
     },
     "ingest_status": "updated_price",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
-    "sku": "357000729",
-    "title": "五菱佳辰 2022款 1.5T CVT智享豪华型",
-    "shop_id": "225430",
-    "shop_name": "懂车帝汽车商城•重庆旗舰店",
-    "shop_short_name": "重庆旗舰店",
-    "series": "五菱佳辰",
-    "brand": "五菱",
-    "mileage_wan": 1.31,
-    "model_year": 2022,
-    "plate_year": 2023,
-    "year": "2023年/1.31万公里",
-    "city": "重庆",
-    "tags": [
-      "0.4万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/4c9ee9a9332d46e4b9758bff92454965~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476237&x-signature=kwei%2B320rU4LRe8E6FHECD4NPrM%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357000729&shop_id=225430",
-    "list_price_wan": 4.06,
-    "first_registration_time": "1685030400",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 4260000,
-    "cash_price_str": "4.26",
-    "cash_price_wan": 4.26,
-    "price": 4.26,
-    "detail_shop_id": "225430",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1795151175",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1300,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1800,
-    "landed_extra_wan": 0.18,
-    "delivery_eta": "3-5日送达",
-    "landed_price_wan": 4.44,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 4.26,
-    "effective_price_wan": 4.44,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "上汽通用五菱",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "",
-      "sources": [],
-      "found": false
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 4.26,
-      "effective_price_wan": 4.44,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -1940,139 +1674,6 @@
     "wuhan_rank": null
   },
   {
-    "sku": "357551171",
-    "title": "传祺GS8 2017款 320T 两驱豪华智联版 7座",
-    "shop_id": "225430",
-    "shop_name": "懂车帝汽车商城•重庆旗舰店",
-    "shop_short_name": "重庆旗舰店",
-    "series": "传祺GS8",
-    "brand": "传祺",
-    "mileage_wan": 8.64,
-    "model_year": 2017,
-    "plate_year": 2019,
-    "year": "2019年/8.64万公里",
-    "city": "重庆",
-    "tags": [
-      "0.5万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/27e55f775e5a4594a3b93d727bec5057~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476230&x-signature=sMKmnfBTWQfl3mBzAEAE3MZxk3E%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357551171&shop_id=225430",
-    "list_price_wan": 4.69,
-    "first_registration_time": "1574179200",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 4690000,
-    "cash_price_str": "4.69",
-    "cash_price_wan": 4.69,
-    "price": 4.69,
-    "detail_shop_id": "225430",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1794707788",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1300,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1800,
-    "landed_extra_wan": 0.18,
-    "delivery_eta": "3-5日送达",
-    "landed_price_wan": 4.87,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 4.69,
-    "effective_price_wan": 4.87,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "广汽传祺",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "",
-      "sources": [],
-      "found": false
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 4.69,
-      "effective_price_wan": 4.87,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
     "sku": "357073951",
     "title": "星瑞 2020款 2.0T 豪华型",
     "shop_id": "225430",
@@ -2231,170 +1832,6 @@
       "note": "数据不足，不参与评分"
     },
     "ingest_status": "updated_price",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
-    "sku": "300013424",
-    "title": "逸动 2025款 PLUS 1.4T DCT高能版",
-    "shop_id": "175870",
-    "shop_name": "懂车帝汽车商城•郑州仓",
-    "shop_short_name": "郑州仓",
-    "series": "逸动",
-    "brand": "长安",
-    "mileage_wan": 1.82,
-    "model_year": 2025,
-    "plate_year": 2025,
-    "year": "2025年/1.82万公里",
-    "city": "郑州",
-    "tags": [
-      "0.5万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p9-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/88dbd4c3ddf34951ad5224e332f17207~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476219&x-signature=yAxkxGHemvPzp9lNDR3T0WEeJCg%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300013424&shop_id=175870",
-    "list_price_wan": 4.58,
-    "first_registration_time": "1751904000",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 4880000,
-    "cash_price_str": "4.88",
-    "cash_price_wan": 4.88,
-    "price": 4.88,
-    "detail_shop_id": "175870",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1794907315",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1200,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1700,
-    "landed_extra_wan": 0.17,
-    "delivery_eta": "1-3日送达",
-    "landed_price_wan": 5.05,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 4.88,
-    "effective_price_wan": 5.05,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "长安汽车",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "外观、空间、配置与1.4T动力认可度高，家用代步口碑稳定。主要槽点是7DCT低速顿挫、底盘偏硬、高速胎噪风噪；个别PLUS车主有变速箱传感器/漏油投诉需细查。",
-      "pros": [
-        "外观年轻",
-        "空间配置够用",
-        "1.4T日常动力够用"
-      ],
-      "cons": [
-        "双离合低速顿挫",
-        "底盘偏硬",
-        "高速胎噪/风噪",
-        "个别变速箱故障投诉"
-      ],
-      "drawbacks": [
-        "双离合低速顿挫",
-        "底盘偏硬",
-        "高速胎噪/风噪",
-        "个别变速箱故障投诉"
-      ],
-      "sources": [
-        {
-          "title": "逸动汽车之家口碑",
-          "url": "https://k.autohome.com.cn/2429/"
-        },
-        {
-          "title": "逸动PLUS车主问答（汽车之家）",
-          "url": "https://www.autohome.com.cn/ask/5438081.html"
-        },
-        {
-          "title": "逸动变速箱投诉（车质网）",
-          "url": "https://www.12365auto.com/zlts/20260603/1674704.shtml"
-        }
-      ],
-      "found": true,
-      "cons_note": null
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 4.88,
-      "effective_price_wan": 5.05,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -2599,9 +2036,9 @@
     "cash_price_wan": 4.79,
     "price": 4.79,
     "detail_shop_id": "64909",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1794190454",
+    "sale_status": "reserved",
+    "product_status": 5,
+    "status_modify_time": "1796278933",
     "is_local_wuhan": false,
     "logistics_fee_yuan": 840,
     "logistics_fee_source": "api",
@@ -2692,7 +2129,7 @@
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "updated_price",
+    "ingest_status": "reserved",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -3604,7 +3041,7 @@
     "year": "2020年/8.90万公里",
     "city": "武汉",
     "tags": [
-      "0.6万首付"
+      "0.5万首付"
     ],
     "badges": [
       "直营"
@@ -3613,16 +3050,16 @@
     "source_type": "2",
     "source_type_name": "自营-个人",
     "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ad9a10413db2444197d5a7421e0c2af6~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797213188&x-signature=wwTUMuTThfkg6j2vvlYTavxKzhM%3D&psm=motor.sh.pack",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ad9a10413db2444197d5a7421e0c2af6~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797558396&x-signature=J%2By7wRGiaUmuDDfxUqCnvfsBOq4%3D&psm=motor.sh.pack",
     "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357230340&shop_id=118608",
-    "list_price_wan": 5.79,
+    "list_price_wan": 5.36,
     "first_registration_time": "1593273600",
     "price_type": "现金价",
     "prefix": "现金价",
-    "cash_price_fen": 5990000,
-    "cash_price_str": "5.99",
-    "cash_price_wan": 5.99,
-    "price": 5.99,
+    "cash_price_fen": 5560000,
+    "cash_price_str": "5.56",
+    "cash_price_wan": 5.56,
+    "price": 5.56,
     "detail_shop_id": "118608",
     "sale_status": "on_sale",
     "product_status": 1,
@@ -3653,8 +3090,8 @@
         "详细配置数据不足"
       ]
     },
-    "display_price_wan": 5.99,
-    "effective_price_wan": 5.99,
+    "display_price_wan": 5.56,
+    "effective_price_wan": 5.56,
     "price_confidence": 0.95,
     "needs_cash_quote": false,
     "price_basis": "cash",
@@ -3703,12 +3140,12 @@
       "config_norm": null,
       "config_proxy": null,
       "is_suv": false,
-      "price": 5.99,
-      "effective_price_wan": 5.99,
+      "price": 5.56,
+      "effective_price_wan": 5.56,
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "restored_on_sale",
+    "ingest_status": "updated_price",
     "display": false,
     "is_local_wuhan": true,
     "shop_short_name": "武汉店",
@@ -3718,7 +3155,7 @@
     "plate_fee_diff_yuan": 0,
     "landed_extra_yuan": 0,
     "landed_extra_wan": 0.0,
-    "landed_price_wan": 5.99,
+    "landed_price_wan": 5.56,
     "wuhan_library_rank": null,
     "wuhan_display": false,
     "wuhan_rank": null,
@@ -5298,6 +4735,138 @@
       "is_suv": false,
       "price": 5.69,
       "effective_price_wan": 5.87,
+      "condition_gate": "DATA_ISSUE",
+      "note": "数据不足，不参与评分"
+    },
+    "ingest_status": "added",
+    "display": false,
+    "wuhan_display": false,
+    "wuhan_rank": null
+  },
+  {
+    "sku": "357791412",
+    "title": "现代ix35 2021款 2.0L 自动两驱领先版GLS",
+    "shop_id": "225430",
+    "shop_name": "懂车帝汽车商城•重庆旗舰店",
+    "shop_short_name": "重庆旗舰店",
+    "series": "现代ix35",
+    "brand": "现代",
+    "mileage_wan": 6.44,
+    "model_year": 2021,
+    "plate_year": 2021,
+    "year": "2021年/6.44万公里",
+    "city": "重庆",
+    "tags": [
+      "0.6万首付"
+    ],
+    "badges": [
+      "直营"
+    ],
+    "is_self_trade_car": true,
+    "source_type": "2",
+    "source_type_name": "自营-个人",
+    "fuel_form": "1",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/775093b78276469d9fb8429b1080fa2f~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797558466&x-signature=cXwKnf4Okpk5fcvNrtxEzvLGpBY%3D&psm=motor.sh.pack",
+    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357791412&shop_id=225430",
+    "list_price_wan": 5.59,
+    "first_registration_time": "1629993600",
+    "price_type": "现金价",
+    "prefix": "现金价",
+    "cash_price_fen": 5590000,
+    "cash_price_str": "5.59",
+    "cash_price_wan": 5.59,
+    "price": 5.59,
+    "detail_shop_id": "225430",
+    "sale_status": "on_sale",
+    "product_status": 1,
+    "status_modify_time": "1796293732",
+    "is_local_wuhan": false,
+    "logistics_fee_yuan": 1300,
+    "logistics_fee_source": "api",
+    "plate_service_fee_yuan": 1000,
+    "plate_fee_diff_yuan": 500,
+    "landed_extra_yuan": 1800,
+    "landed_extra_wan": 0.18,
+    "delivery_eta": "3-5日送达",
+    "landed_price_wan": 5.77,
+    "specs": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "detailed_config": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "display_price_wan": 5.59,
+    "effective_price_wan": 5.77,
+    "price_confidence": 0.95,
+    "needs_cash_quote": false,
+    "price_basis": "cash_plus_landed",
+    "manufacturer": "北京现代",
+    "manufacturer_inferred": false,
+    "owner_reviews": {
+      "summary": "",
+      "sources": [],
+      "found": false
+    },
+    "score_eligible": false,
+    "data_issues": [
+      {
+        "code": "detailed_config_insufficient",
+        "message": "详细配置数据不足",
+        "severity": "blocking",
+        "field": "specs"
+      },
+      {
+        "code": "space_data_insufficient",
+        "message": "空间数据不足：缺少 length_mm",
+        "severity": "blocking",
+        "field": "length_mm"
+      }
+    ],
+    "config_coverage": 0.0,
+    "energy_confidence": 0.0,
+    "score_version": "v3.2.0",
+    "score_v1": null,
+    "total_score": null,
+    "rank": null,
+    "condition_gate": "DATA_ISSUE",
+    "recommendation_gate": "DATA_ISSUE",
+    "veto_reasons": [],
+    "v3_profile": null,
+    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
+    "score_reasons": [],
+    "score_warnings": [
+      "详细配置数据不足",
+      "空间数据不足：缺少 length_mm"
+    ],
+    "sort_scores": {
+      "score_version": "v3.2.0",
+      "total_score": null,
+      "config_score": null,
+      "config_norm": null,
+      "config_proxy": null,
+      "is_suv": false,
+      "price": 5.59,
+      "effective_price_wan": 5.77,
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
