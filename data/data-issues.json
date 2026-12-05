@@ -1107,8 +1107,8 @@
     "year": "2023年/6.73万公里",
     "city": "合肥",
     "tags": [
-      "直降1100元",
-      "0.4万首付"
+      "0.4万首付",
+      "直降1900元"
     ],
     "badges": [
       "直营"
@@ -1117,16 +1117,16 @@
     "source_type": "2",
     "source_type_name": "自营-个人",
     "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/1c591c8998484d20b19887ba6a280098~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476194&x-signature=ZvgM4hvm%2BxEEkCaWBwZmYg4Hjr8%3D&psm=motor.sh.pack",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/1c591c8998484d20b19887ba6a280098~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797645098&x-signature=JK0HenHCGcBD1QXl5aN2Dh2nFVQ%3D&psm=motor.sh.pack",
     "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300013744&shop_id=64909",
-    "list_price_wan": 4.18,
+    "list_price_wan": 4.39,
     "first_registration_time": "1699804800",
     "price_type": "现金价",
     "prefix": "现金价",
-    "cash_price_fen": 4580000,
-    "cash_price_str": "4.58",
-    "cash_price_wan": 4.58,
-    "price": 4.58,
+    "cash_price_fen": 4390000,
+    "cash_price_str": "4.39",
+    "cash_price_wan": 4.39,
+    "price": 4.39,
     "detail_shop_id": "64909",
     "sale_status": "on_sale",
     "product_status": 1,
@@ -1139,7 +1139,7 @@
     "landed_extra_yuan": 1340,
     "landed_extra_wan": 0.134,
     "delivery_eta": "1-3日送达",
-    "landed_price_wan": 4.71,
+    "landed_price_wan": 4.52,
     "specs": {
       "features": {},
       "specs_found": false,
@@ -1166,8 +1166,8 @@
         "详细配置数据不足"
       ]
     },
-    "display_price_wan": 4.58,
-    "effective_price_wan": 4.71,
+    "display_price_wan": 4.39,
+    "effective_price_wan": 4.52,
     "price_confidence": 0.95,
     "needs_cash_quote": false,
     "price_basis": "cash_plus_landed",
@@ -1216,12 +1216,12 @@
       "config_norm": null,
       "config_proxy": null,
       "is_suv": false,
-      "price": 4.58,
-      "effective_price_wan": 4.71,
+      "price": 4.39,
+      "effective_price_wan": 4.52,
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "added",
+    "ingest_status": "updated_price",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -1262,9 +1262,9 @@
     "cash_price_wan": 4.29,
     "price": 4.29,
     "detail_shop_id": "64909",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1793677438",
+    "sale_status": "reserved",
+    "product_status": 5,
+    "status_modify_time": "1796388231",
     "is_local_wuhan": false,
     "logistics_fee_yuan": 840,
     "logistics_fee_source": "api",
@@ -1534,7 +1534,7 @@
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "updated_price",
+    "ingest_status": "reserved",
     "display": false,
     "wuhan_library_rank": null,
     "wuhan_display": false,
@@ -2038,7 +2038,7 @@
     "detail_shop_id": "64909",
     "sale_status": "reserved",
     "product_status": 5,
-    "status_modify_time": "1796278933",
+    "status_modify_time": "1796361457",
     "is_local_wuhan": false,
     "logistics_fee_yuan": 840,
     "logistics_fee_source": "api",
@@ -2557,170 +2557,6 @@
       "is_suv": false,
       "price": 5.29,
       "effective_price_wan": 5.47,
-      "condition_gate": "DATA_ISSUE",
-      "note": "数据不足，不参与评分"
-    },
-    "ingest_status": "added",
-    "display": false,
-    "wuhan_library_rank": null,
-    "wuhan_display": false,
-    "wuhan_rank": null
-  },
-  {
-    "sku": "300028343",
-    "title": "长安CS75 PLUS 2021款 2.0T 自动领航型",
-    "shop_id": "175870",
-    "shop_name": "懂车帝汽车商城•郑州仓",
-    "shop_short_name": "郑州仓",
-    "series": "长安CS75 PLUS",
-    "brand": "长安",
-    "mileage_wan": 5.68,
-    "model_year": 2021,
-    "plate_year": 2020,
-    "year": "2020年/5.68万公里",
-    "city": "郑州",
-    "tags": [
-      "0.5万首付"
-    ],
-    "badges": [
-      "直营"
-    ],
-    "is_self_trade_car": true,
-    "source_type": "2",
-    "source_type_name": "自营-个人",
-    "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/185fa52d9a594608b06cbb18c79f4225~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1796476219&x-signature=eomyLx0V9%2BuBZ%2BNqspL3O2rx5As%3D&psm=motor.sh.pack",
-    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300028343&shop_id=175870",
-    "list_price_wan": 5.38,
-    "first_registration_time": "1604246400",
-    "price_type": "现金价",
-    "prefix": "现金价",
-    "cash_price_fen": 5380000,
-    "cash_price_str": "5.38",
-    "cash_price_wan": 5.38,
-    "price": 5.38,
-    "detail_shop_id": "175870",
-    "sale_status": "on_sale",
-    "product_status": 1,
-    "status_modify_time": "1795056192",
-    "is_local_wuhan": false,
-    "logistics_fee_yuan": 1200,
-    "logistics_fee_source": "api",
-    "plate_service_fee_yuan": 1000,
-    "plate_fee_diff_yuan": 500,
-    "landed_extra_yuan": 1700,
-    "landed_extra_wan": 0.17,
-    "delivery_eta": "1-3日送达",
-    "landed_price_wan": 5.55,
-    "specs": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "detailed_config": {
-      "features": {},
-      "specs_found": false,
-      "specs_approx": false,
-      "verified": false,
-      "configuration_source": "unverified_v3",
-      "configuration_unverified": true,
-      "feature_confidence": 0.0,
-      "match_level": "unverified_config",
-      "verification_issues": [
-        "详细配置数据不足"
-      ]
-    },
-    "display_price_wan": 5.38,
-    "effective_price_wan": 5.55,
-    "price_confidence": 0.95,
-    "needs_cash_quote": false,
-    "price_basis": "cash_plus_landed",
-    "manufacturer": "长安汽车",
-    "manufacturer_inferred": false,
-    "owner_reviews": {
-      "summary": "外观内饰空间配置与动力认可度高，是销量口碑两旺的紧凑SUV；1.5T综合约9L、2.0T更高。老款集中槽点：车机卡顿/影像模糊、内饰异响、电瓶亏电及偶发变速箱顿挫，入手建议路试车机与换挡。",
-      "pros": [
-        "外观内饰空间认可度高",
-        "动力充足",
-        "配置厚道"
-      ],
-      "cons": [
-        "老款车机卡顿/影像模糊",
-        "内饰异响",
-        "电瓶易亏电",
-        "偶发变速箱顿挫"
-      ],
-      "drawbacks": [
-        "老款车机卡顿/影像模糊",
-        "内饰异响",
-        "电瓶易亏电",
-        "偶发变速箱顿挫"
-      ],
-      "sources": [
-        {
-          "title": "小熊油耗：CS75 PLUS车系油耗",
-          "url": "https://www.xiaoxiongyouhao.com/chexiyh/5179.html"
-        },
-        {
-          "title": "CS75 PLUS车机卡顿相关报道（中国经济网）",
-          "url": "https://finance.ce.cn/stock/gsgdbd/202201/10/t20220110_37242975.shtml"
-        },
-        {
-          "title": "车质网CS75 PLUS投诉汇总",
-          "url": "https://www.12365auto.com/series/c-2601-52-0.shtml"
-        }
-      ],
-      "found": true,
-      "cons_note": null
-    },
-    "score_eligible": false,
-    "data_issues": [
-      {
-        "code": "detailed_config_insufficient",
-        "message": "详细配置数据不足",
-        "severity": "blocking",
-        "field": "specs"
-      },
-      {
-        "code": "space_data_insufficient",
-        "message": "空间数据不足：缺少 length_mm",
-        "severity": "blocking",
-        "field": "length_mm"
-      }
-    ],
-    "config_coverage": 0.0,
-    "energy_confidence": 0.0,
-    "score_version": "v3.2.0",
-    "score_v1": null,
-    "total_score": null,
-    "rank": null,
-    "condition_gate": "DATA_ISSUE",
-    "recommendation_gate": "DATA_ISSUE",
-    "veto_reasons": [],
-    "v3_profile": null,
-    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
-    "score_reasons": [],
-    "score_warnings": [
-      "详细配置数据不足",
-      "空间数据不足：缺少 length_mm"
-    ],
-    "sort_scores": {
-      "score_version": "v3.2.0",
-      "total_score": null,
-      "config_score": null,
-      "config_norm": null,
-      "config_proxy": null,
-      "is_suv": false,
-      "price": 5.38,
-      "effective_price_wan": 5.55,
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
@@ -3901,8 +3737,7 @@
     "year": "2024年/4.71万公里",
     "city": "南京",
     "tags": [
-      "0.6万首付",
-      "直降3000元"
+      "0.6万首付"
     ],
     "badges": [
       "直营"
@@ -3911,16 +3746,16 @@
     "source_type": "2",
     "source_type_name": "自营-个人",
     "fuel_form": "6",
-    "cover": "https://p9-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/1dce8acedc894d88884b8fea79d9015b~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797040348&x-signature=ttZFAm%2Fr5sHQahCdpfvuQie3GZw%3D&psm=motor.sh.pack",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/1dce8acedc894d88884b8fea79d9015b~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797645114&x-signature=dy8FnQwH9wKAgGJ7UTgq%2BDEYGoA%3D&psm=motor.sh.pack",
     "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357432084&shop_id=179450",
     "list_price_wan": 5.59,
     "first_registration_time": "1707321600",
     "price_type": "现金价",
     "prefix": "现金价",
-    "cash_price_fen": 5790000,
-    "cash_price_str": "5.79",
-    "cash_price_wan": 5.79,
-    "price": 5.79,
+    "cash_price_fen": 5590000,
+    "cash_price_str": "5.59",
+    "cash_price_wan": 5.59,
+    "price": 5.59,
     "detail_shop_id": "179450",
     "sale_status": "on_sale",
     "product_status": 1,
@@ -3933,7 +3768,7 @@
     "landed_extra_yuan": 1680,
     "landed_extra_wan": 0.168,
     "delivery_eta": "1-3日送达",
-    "landed_price_wan": 5.96,
+    "landed_price_wan": 5.76,
     "specs": {
       "features": {},
       "specs_found": false,
@@ -3960,8 +3795,8 @@
         "详细配置数据不足"
       ]
     },
-    "display_price_wan": 5.79,
-    "effective_price_wan": 5.96,
+    "display_price_wan": 5.59,
+    "effective_price_wan": 5.76,
     "price_confidence": 0.95,
     "needs_cash_quote": false,
     "price_basis": "cash_plus_landed",
@@ -4010,12 +3845,12 @@
       "config_norm": null,
       "config_proxy": null,
       "is_suv": false,
-      "price": 5.79,
-      "effective_price_wan": 5.96,
+      "price": 5.59,
+      "effective_price_wan": 5.76,
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
-    "ingest_status": "added",
+    "ingest_status": "updated_price",
     "display": false,
     "wuhan_display": false,
     "wuhan_rank": null
@@ -4320,7 +4155,7 @@
     "detail_shop_id": "64909",
     "sale_status": "reserved",
     "product_status": 5,
-    "status_modify_time": "1796117300",
+    "status_modify_time": "1796377062",
     "is_local_wuhan": false,
     "logistics_fee_yuan": 840,
     "logistics_fee_source": "api",
@@ -4867,6 +4702,270 @@
       "is_suv": false,
       "price": 5.59,
       "effective_price_wan": 5.77,
+      "condition_gate": "DATA_ISSUE",
+      "note": "数据不足，不参与评分"
+    },
+    "ingest_status": "added",
+    "display": false,
+    "wuhan_display": false,
+    "wuhan_rank": null
+  },
+  {
+    "sku": "300043384",
+    "title": "红旗H5经典 2020款 1.8T 自动智联旗韵版",
+    "shop_id": "175870",
+    "shop_name": "懂车帝汽车商城•郑州仓",
+    "shop_short_name": "郑州仓",
+    "series": "红旗H5经典",
+    "brand": "红旗H5经典",
+    "mileage_wan": 9.8,
+    "model_year": 2020,
+    "plate_year": 2021,
+    "year": "2021年/9.80万公里",
+    "city": "郑州",
+    "tags": [
+      "0.5万首付"
+    ],
+    "badges": [
+      "直营"
+    ],
+    "is_self_trade_car": true,
+    "source_type": "2",
+    "source_type_name": "自营-个人",
+    "fuel_form": "13",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/2b12f67f0c39498f8804b178b809a6f2~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797645128&x-signature=Li4b8fh66pxFIqgtoArVYGvWrZ4%3D&psm=motor.sh.pack",
+    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300043384&shop_id=175870",
+    "list_price_wan": 4.68,
+    "first_registration_time": "1631808000",
+    "price_type": "现金价",
+    "prefix": "现金价",
+    "cash_price_fen": 4680000,
+    "cash_price_str": "4.68",
+    "cash_price_wan": 4.68,
+    "price": 4.68,
+    "detail_shop_id": "175870",
+    "sale_status": "on_sale",
+    "product_status": 1,
+    "status_modify_time": "1796381094",
+    "is_local_wuhan": false,
+    "logistics_fee_yuan": 1200,
+    "logistics_fee_source": "api",
+    "plate_service_fee_yuan": 1000,
+    "plate_fee_diff_yuan": 500,
+    "landed_extra_yuan": 1700,
+    "landed_extra_wan": 0.17,
+    "delivery_eta": "1-3日送达",
+    "landed_price_wan": 4.85,
+    "specs": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "detailed_config": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "display_price_wan": 4.68,
+    "effective_price_wan": 4.85,
+    "price_confidence": 0.95,
+    "needs_cash_quote": false,
+    "price_basis": "cash_plus_landed",
+    "manufacturer": "红旗H5经典",
+    "manufacturer_inferred": true,
+    "owner_reviews": {
+      "summary": "",
+      "sources": [],
+      "found": false
+    },
+    "score_eligible": false,
+    "data_issues": [
+      {
+        "code": "detailed_config_insufficient",
+        "message": "详细配置数据不足",
+        "severity": "blocking",
+        "field": "specs"
+      },
+      {
+        "code": "space_data_insufficient",
+        "message": "空间数据不足：缺少 length_mm",
+        "severity": "blocking",
+        "field": "length_mm"
+      }
+    ],
+    "config_coverage": 0.0,
+    "energy_confidence": 0.0,
+    "score_version": "v3.2.0",
+    "score_v1": null,
+    "total_score": null,
+    "rank": null,
+    "condition_gate": "DATA_ISSUE",
+    "recommendation_gate": "DATA_ISSUE",
+    "veto_reasons": [],
+    "v3_profile": null,
+    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
+    "score_reasons": [],
+    "score_warnings": [
+      "详细配置数据不足",
+      "空间数据不足：缺少 length_mm"
+    ],
+    "sort_scores": {
+      "score_version": "v3.2.0",
+      "total_score": null,
+      "config_score": null,
+      "config_norm": null,
+      "config_proxy": null,
+      "is_suv": false,
+      "price": 4.68,
+      "effective_price_wan": 4.85,
+      "condition_gate": "DATA_ISSUE",
+      "note": "数据不足，不参与评分"
+    },
+    "ingest_status": "added",
+    "display": false,
+    "wuhan_display": false,
+    "wuhan_rank": null
+  },
+  {
+    "sku": "357798964",
+    "title": "瑞虎8 PLUS 2021款 290TGDI DCT豪享版",
+    "shop_id": "225430",
+    "shop_name": "懂车帝汽车商城•重庆旗舰店",
+    "shop_short_name": "重庆旗舰店",
+    "series": "瑞虎8 PLUS",
+    "brand": "奇瑞",
+    "mileage_wan": 4.51,
+    "model_year": 2021,
+    "plate_year": 2021,
+    "year": "2021年/4.51万公里",
+    "city": "重庆",
+    "tags": [
+      "0.5万首付"
+    ],
+    "badges": [
+      "直营"
+    ],
+    "is_self_trade_car": true,
+    "source_type": "2",
+    "source_type_name": "自营-个人",
+    "fuel_form": "1",
+    "cover": "https://p9-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ba4da57f9f47449b9393a4c0d128f8cf~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797645137&x-signature=Y5xL5BkUQfk1X2rq0sEu2sO087U%3D&psm=motor.sh.pack",
+    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357798964&shop_id=225430",
+    "list_price_wan": 5.39,
+    "first_registration_time": "1617206400",
+    "price_type": "现金价",
+    "prefix": "现金价",
+    "cash_price_fen": 5390000,
+    "cash_price_str": "5.39",
+    "cash_price_wan": 5.39,
+    "price": 5.39,
+    "detail_shop_id": "225430",
+    "sale_status": "on_sale",
+    "product_status": 1,
+    "status_modify_time": "1796390128",
+    "is_local_wuhan": false,
+    "logistics_fee_yuan": 1300,
+    "logistics_fee_source": "api",
+    "plate_service_fee_yuan": 1000,
+    "plate_fee_diff_yuan": 500,
+    "landed_extra_yuan": 1800,
+    "landed_extra_wan": 0.18,
+    "delivery_eta": "3-5日送达",
+    "landed_price_wan": 5.57,
+    "specs": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "detailed_config": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "display_price_wan": 5.39,
+    "effective_price_wan": 5.57,
+    "price_confidence": 0.95,
+    "needs_cash_quote": false,
+    "price_basis": "cash_plus_landed",
+    "manufacturer": "奇瑞汽车",
+    "manufacturer_inferred": false,
+    "owner_reviews": {
+      "summary": "",
+      "sources": [],
+      "found": false
+    },
+    "score_eligible": false,
+    "data_issues": [
+      {
+        "code": "detailed_config_insufficient",
+        "message": "详细配置数据不足",
+        "severity": "blocking",
+        "field": "specs"
+      },
+      {
+        "code": "space_data_insufficient",
+        "message": "空间数据不足：缺少 length_mm",
+        "severity": "blocking",
+        "field": "length_mm"
+      }
+    ],
+    "config_coverage": 0.0,
+    "energy_confidence": 0.0,
+    "score_version": "v3.2.0",
+    "score_v1": null,
+    "total_score": null,
+    "rank": null,
+    "condition_gate": "DATA_ISSUE",
+    "recommendation_gate": "DATA_ISSUE",
+    "veto_reasons": [],
+    "v3_profile": null,
+    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
+    "score_reasons": [],
+    "score_warnings": [
+      "详细配置数据不足",
+      "空间数据不足：缺少 length_mm"
+    ],
+    "sort_scores": {
+      "score_version": "v3.2.0",
+      "total_score": null,
+      "config_score": null,
+      "config_norm": null,
+      "config_proxy": null,
+      "is_suv": false,
+      "price": 5.39,
+      "effective_price_wan": 5.57,
       "condition_gate": "DATA_ISSUE",
       "note": "数据不足，不参与评分"
     },
