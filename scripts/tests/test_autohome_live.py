@@ -153,7 +153,7 @@ def test_live_config_tree_49472():
     dash = ROOT / "dashboard" / "public" / "data" / "live-config" / "49472.json"
     assert json.loads(dash.read_text(encoding="utf-8"))["spec_id"] == 49472
     index = json.loads((ROOT / "data" / "specs" / "live-config" / "index.json").read_text(encoding="utf-8"))
-    assert index["sku_to_spec"]["357301752"] == 49472
+    assert index["sku_to_spec"]["356992044"] == 54059
     assert str(49472) in index["specs"]
     assert index["spec_count"] == len(index["specs"])
     assert "sections" not in json.loads((ROOT / "data" / "specs" / "autohome-live-cache.json").read_text(encoding="utf-8"))["results"]["49472"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Direct-operated Dongchedi shops registry (Plan A: Central China + low-freight) & landed cost helpers."""
+"""Direct-operated Dongchedi Wuhan shop registry (Wuhan-only local stock policy)."""
 from __future__ import annotations
 
 from typing import Any
@@ -22,64 +22,12 @@ DIRECT_SHOPS: dict[str, dict[str, Any]] = {
         "is_local": True,
         "fallback_logistics_yuan": 0,
     },
-    "196923": {
-        "shop_id": "196923",
-        "name": "懂车帝汽车商城•长沙仓",
-        "short_name": "长沙仓",
-        "city": "长沙",
-        "kind": "直营仓",
-        "is_local": False,
-        "fallback_logistics_yuan": 750,
-    },
-    "64909": {
-        "shop_id": "64909",
-        "name": "懂车帝汽车商城•合肥店",
-        "short_name": "合肥店",
-        "city": "合肥",
-        "kind": "直营大店",
-        "is_local": False,
-        "fallback_logistics_yuan": 840,
-    },
-    "179450": {
-        "shop_id": "179450",
-        "name": "懂车帝汽车商城•南京仓",
-        "short_name": "南京仓",
-        "city": "南京",
-        "kind": "直营仓",
-        "is_local": False,
-        "fallback_logistics_yuan": 1180,
-    },
-    "175870": {
-        "shop_id": "175870",
-        "name": "懂车帝汽车商城•郑州仓",
-        "short_name": "郑州仓",
-        "city": "郑州",
-        "kind": "直营仓",
-        "is_local": False,
-        "fallback_logistics_yuan": 1200,
-    },
-    "225430": {
-        "shop_id": "225430",
-        "name": "懂车帝汽车商城•重庆旗舰店",
-        "short_name": "重庆旗舰店",
-        "city": "重庆",
-        "kind": "直营大店",
-        "is_local": False,
-        "fallback_logistics_yuan": 1300,
-    },
-    "183004": {
-        "shop_id": "183004",
-        "name": "懂车帝汽车商城•成都仓",
-        "short_name": "成都仓",
-        "city": "成都",
-        "kind": "直营仓",
-        "is_local": False,
-        "fallback_logistics_yuan": 1300,
-    },
 }
 
-PLAN_A_SHOP_IDS: tuple[str, ...] = tuple(DIRECT_SHOPS.keys())
-ALLOWED_SHOP_IDS: frozenset[str] = frozenset(PLAN_A_SHOP_IDS)
+WUHAN_ONLY_SHOP_IDS: tuple[str, ...] = (WUHAN_SHOP_ID,)
+# Backward-compatible alias: strictly locked to Wuhan store 118608
+PLAN_A_SHOP_IDS: tuple[str, ...] = WUHAN_ONLY_SHOP_IDS
+ALLOWED_SHOP_IDS: frozenset[str] = frozenset(WUHAN_ONLY_SHOP_IDS)
 
 
 def shop_meta(shop_id: str | None) -> dict[str, Any] | None:
@@ -89,16 +37,16 @@ def shop_meta(shop_id: str | None) -> dict[str, Any] | None:
 
 
 def parse_shop_list_arg(raw: str | None) -> list[str]:
-    """Parse --shops CLI argument ('plan_a' or comma-separated shop IDs)."""
+    """Parse --shops CLI argument. Enforces Wuhan-only policy (shop_id=118608)."""
     text = str(raw or "").strip()
-    if not text or text.lower() in {"plan_a", "all"}:
-        return list(PLAN_A_SHOP_IDS)
+    if not text or text.lower() in {"wuhan", "local", "plan_a", "all"}:
+        return [WUHAN_SHOP_ID]
     out: list[str] = []
     for part in text.split(","):
         sid = part.strip()
-        if sid and sid not in out:
+        if sid in ALLOWED_SHOP_IDS and sid not in out:
             out.append(sid)
-    return out or list(PLAN_A_SHOP_IDS)
+    return out or [WUHAN_SHOP_ID]
 
 
 def _to_int_yuan(val: Any) -> int | None:
@@ -118,7 +66,7 @@ def compute_landed_costs(
     api_logistics_yuan: int | float | None = None,
     api_plate_fee_yuan: int | float | None = None,
 ) -> dict[str, Any]:
-    """Compute landed logistics + plate fee diff to Wuhan for one listing."""
+    """Compute local Wuhan direct-pickup cost metadata (remote cars flagged is_local_wuhan=False)."""
     sid = str(shop_id or "").strip()
     meta = shop_meta(sid)
     shop_city = str((meta or {}).get("city") or city or "").strip() or BUYER_CITY
@@ -134,16 +82,8 @@ def compute_landed_costs(
         plate_service_fee_yuan = api_plate if (api_plate is not None and api_plate >= 0) else LOCAL_PLATE_FEE_YUAN
         plate_fee_diff_yuan = 0
     else:
-        if api_logi is not None and api_logi > 0:
-            logistics_fee_yuan = api_logi
-            logistics_fee_source = "api"
-        elif meta and meta.get("fallback_logistics_yuan") not in (None, 0):
-            logistics_fee_yuan = int(meta["fallback_logistics_yuan"])
-            logistics_fee_source = "city_cache"
-        else:
-            logistics_fee_yuan = DEFAULT_REMOTE_LOGISTICS_YUAN
-            logistics_fee_source = "default_1000"
-
+        logistics_fee_yuan = api_logi if (api_logi is not None and api_logi > 0) else DEFAULT_REMOTE_LOGISTICS_YUAN
+        logistics_fee_source = "api" if (api_logi is not None and api_logi > 0) else "default_1000"
         plate_service_fee_yuan = (
             api_plate if (api_plate is not None and api_plate > 0) else REMOTE_PLATE_FEE_DEFAULT_YUAN
         )

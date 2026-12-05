@@ -1,24 +1,7 @@
-import type { BoardKey, Listing, ShopScopeKey, SortKey } from './types'
-
-function landedPrice(item: Listing): number {
-  return Number(item.effective_price_wan ?? item.landed_price_wan ?? item.price)
-}
+import type { BoardKey, Listing, SortKey } from './types'
 
 function cashPrice(item: Listing): number {
-  return Number(item.cash_price_wan ?? item.price)
-}
-
-function isLocalWuhan(item: Listing): boolean {
-  if (typeof item.is_local_wuhan === 'boolean') return item.is_local_wuhan
-  return item.shop_id === '118608' || item.city === '武汉'
-}
-
-function logisticsSourceLabel(src?: string): string {
-  if (src === 'local_wuhan') return '本地直提免运费'
-  if (src === 'api') return '懂车帝官方实时运费'
-  if (src === 'city_cache') return '同城物流标准运费'
-  if (src === 'default_1000') return '基准估价(+1000元)'
-  return '官方/基准物流费'
+  return Number(item.effective_price_wan ?? item.cash_price_wan ?? item.price)
 }
 
 export function esc(s: unknown): string {
@@ -58,11 +41,11 @@ export function gearboxClass(tier?: string): string {
 export function miniMetersHtml(item: Listing): string {
   const ss = item.sort_scores
   const dims: { label: string; val: number | null | undefined; cls: string }[] = [
-    { label: '配置', val: ss?.config_score, cls: 'dim-cfg' },
-    { label: '空间', val: ss?.space_score, cls: 'dim-sp' },
     { label: '三大件', val: ss?.powertrain_score, cls: 'dim-pt' },
+    { label: '空间', val: ss?.space_score, cls: 'dim-sp' },
+    { label: '配置', val: ss?.config_score, cls: 'dim-cfg' },
     { label: '车况', val: ss?.condition_score, cls: 'dim-cond' },
-    { label: '价格值', val: ss?.value_price_score ?? ss?.price_score, cls: 'dim-val' },
+    { label: '性价比', val: ss?.value_price_score ?? ss?.price_score, cls: 'dim-val' },
   ]
   return `
     <div class="mini-meters">
@@ -82,12 +65,13 @@ export function miniMetersHtml(item: Listing): string {
 
 export function scoreBarsHtml(item: Listing, compact = false): string {
   const ss = item.sort_scores
+  const isValue = item.board_scope === 'value' || ss?.mode === 'value'
   const dims: { label: string; val: number | null | undefined; cls: string }[] = [
-    { label: '现代配置', val: ss?.config_score, cls: 'dim-cfg' },
-    { label: 'SUV空间', val: ss?.space_score, cls: 'dim-sp' },
-    { label: '三大件', val: ss?.powertrain_score, cls: 'dim-pt' },
+    { label: isValue ? '三大件/保值' : '耐静置/好修', val: ss?.powertrain_score, cls: 'dim-pt' },
+    { label: isValue ? '均衡空间' : '大空间装载', val: ss?.space_score, cls: 'dim-sp' },
+    { label: isValue ? '实用配置' : '智驾舒适高配', val: ss?.config_score, cls: 'dim-cfg' },
     { label: '里程车况', val: ss?.condition_score, cls: 'dim-cond' },
-    { label: '到汉价格', val: ss?.value_price_score ?? ss?.price_score, cls: 'dim-val' },
+    { label: isValue ? '价格/油耗值' : '全款折旧值', val: ss?.value_price_score ?? ss?.price_score, cls: 'dim-val' },
   ]
   return `
     <div class="dim-bars ${compact ? 'compact' : ''}">
@@ -110,69 +94,35 @@ export function renderFilterSheetBody(opts: {
   q: string
   priceMax: string
   sort: SortKey
-  shopScope: ShopScopeKey
-  city: string
-  cityCounts: [string, number][]
   shownCount: number
   totalCount: number
 }): string {
-  const isWuhanBoard = opts.board === 'wuhan'
-  const hotKeywords = ['哈弗H6', '博越', '长安CS75', '传祺GS4', '探界者', '伊兰特', '领克03', '魏牌']
-  const scopeOptions: [ShopScopeKey, string][] = [
-    ['all', '全部全国直营'],
-    ['wuhan', '仅看武汉本地'],
-    ['low_freight', '低运费≤1000元(汉·长·合)'],
-  ]
+  const boardLbl = opts.board === 'holiday' ? '节假日大空间高配榜' : '日常保值硬通货榜'
+  const hotKeywords =
+    opts.board === 'holiday'
+      ? ['探界者', '哈弗H6', '长安CS75', '瑞虎8', '传祺GS4', '迈锐宝XL', '君威', '传祺M6']
+      : ['昂克赛拉', '迈锐宝XL', '途铠', '伊兰特', '雷凌', '君威', '捷达VS5', '秦PLUS']
   const budgetOptions: [string, string][] = [
-    ['', '不限预算'],
+    ['', '不限预算(≤6万)'],
     ['4', '≤ 4万'],
     ['4.5', '≤ 4.5万'],
     ['5', '≤ 5万'],
     ['5.5', '≤ 5.5万'],
   ]
   const sortOptions: [SortKey, string][] = [
-    ['recommend', 'V3 综合严选'],
-    ['powertrain', '三大件最稳'],
+    ['recommend', 'V4 顾问综合排名'],
+    ['powertrain', '三大件/保值最稳'],
     ['config', '配置最丰富'],
-    ['discount', '折旧最狠(折数)'],
-    ['price', isWuhanBoard ? '全款现金价最低' : '到汉总价最低'],
-    ['mileage', '最低表显里程'],
+    ['discount', '折旧最狠(折数低)'],
+    ['price', '全款现金价最低'],
+    ['mileage', '实表里程最低'],
   ]
 
   return `
     <div class="filter-sheet-body">
-      ${
-        isWuhanBoard
-          ? ''
-          : `<div class="fs-group">
-        <div class="fs-label">直营门店范围（含到汉运费口径）</div>
-        <div class="fs-scope-row">
-          ${scopeOptions
-            .map(
-              ([val, lbl]) =>
-                `<button type="button" class="fs-sort-btn ${opts.shopScope === val ? 'active' : ''}" data-sheet-scope="${val}">${esc(lbl)}</button>`,
-            )
-            .join('')}
-        </div>
-        ${
-          opts.cityCounts.length > 1
-            ? `<div class="fs-chips">
-          <button type="button" class="fs-chip ${opts.city === '' ? 'active' : ''}" data-sheet-city="">全部城市</button>
-          ${opts.cityCounts
-            .map(
-              ([c, cnt]) =>
-                `<button type="button" class="fs-chip ${opts.city === c ? 'active' : ''}" data-sheet-city="${esc(c)}">${esc(c)} (${cnt})</button>`,
-            )
-            .join('')}
-        </div>`
-            : ''
-        }
-      </div>`
-      }
-
       <div class="fs-group">
-        <label class="fs-label" for="sheet-q">${isWuhanBoard ? '搜索车型 / 品牌 / SKU' : '搜索车型 / 城市 / 品牌 / SKU'}</label>
-        <input id="sheet-q" class="fs-input" type="search" placeholder="${isWuhanBoard ? '输入关键词，如 哈弗H6、博越、探界者…' : '输入关键词，如 哈弗H6、重庆、合肥、探界者…'}" value="${esc(opts.q)}" />
+        <label class="fs-label" for="sheet-q">搜索武汉本店现车（车型 / 品牌 / SKU）</label>
+        <input id="sheet-q" class="fs-input" type="search" placeholder="输入关键词，如 探界者、长安CS75、昂克赛拉…" value="${esc(opts.q)}" />
         <div class="fs-chips">
           ${hotKeywords
             .map(
@@ -184,7 +134,7 @@ export function renderFilterSheetBody(opts: {
       </div>
 
       <div class="fs-group">
-        <label class="fs-label" for="sheet-pmax">${isWuhanBoard ? '全款现金价上限（武汉店直提，万）' : '到汉可比总价上限（含物流+上牌差，万）'}</label>
+        <label class="fs-label" for="sheet-pmax">武汉店全款现金价上限（免异地物流费，万）</label>
         <div class="fs-chips">
           ${budgetOptions
             .map(
@@ -193,7 +143,7 @@ export function renderFilterSheetBody(opts: {
             )
             .join('')}
         </div>
-        <input id="sheet-pmax" class="fs-input fs-input-num" type="number" inputmode="decimal" min="0" max="6" step="0.1" placeholder="自定义上限，例如 4.8" value="${esc(opts.priceMax)}" />
+        <input id="sheet-pmax" class="fs-input fs-input-num" type="number" inputmode="decimal" min="0" max="6" step="0.1" placeholder="自定义上限，例如 5.0" value="${esc(opts.priceMax)}" />
       </div>
 
       <div class="fs-group">
@@ -210,12 +160,12 @@ export function renderFilterSheetBody(opts: {
 
       <div class="fs-footer">
         <button type="button" class="btn-secondary" id="btn-sheet-reset">重置条件</button>
-        <button type="button" class="btn-primary" id="btn-sheet-apply">查看 ${opts.shownCount} / ${opts.totalCount} 台${isWuhanBoard ? '武汉榜' : '全国榜'}</button>
+        <button type="button" class="btn-primary" id="btn-sheet-apply">查看 ${opts.shownCount} / ${opts.totalCount} 台（${boardLbl}）</button>
       </div>
     </div>`
 }
 
-export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'national'): string {
+export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday'): string {
   const p = item.v3_profile
   const sp = item.specs || item.detailed_config || {}
   const feat = (sp.features || {}) as Record<string, unknown>
@@ -253,22 +203,17 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'nationa
 
   const yearStr = item.plate_year ? `${item.plate_year}年上牌` : item.year || ''
   const mileStr = item.mileage_wan != null ? `${item.mileage_wan.toFixed(2)}万公里` : ''
-  const local = isLocalWuhan(item)
-  const effWan = landedPrice(item)
-  const bareWan = cashPrice(item)
-  const logiYuan = Math.max(0, Math.round(item.logistics_fee_yuan ?? 0))
-  const plateYuan = Math.round(item.plate_service_fee_yuan ?? (local ? 500 : 1000))
-  const pdiffYuan = Math.max(0, Math.round(item.plate_fee_diff_yuan ?? 0))
-  const shopDisplay = item.shop_name || item.shop_short_name || (local ? '懂车帝汽车商城•武汉店' : `${item.city || ''}直营店`)
+  const effWan = cashPrice(item)
+  const plateYuan = Math.round(item.plate_service_fee_yuan ?? 500)
 
-  const isWuhanItemBoard = item.board_scope === 'wuhan' || (board === 'wuhan' && local)
-  const primaryBoardLabel = isWuhanItemBoard ? '武汉榜' : '全国榜'
-  const secondaryRankBadge = isWuhanItemBoard
-    ? item.national_rank
-      ? `<span class="cross-rank-pill">全国榜 #${String(item.national_rank).padStart(2, '0')}</span>`
+  const isHolidayBoard = board === 'holiday'
+  const primaryBoardLabel = isHolidayBoard ? '假日大空间榜' : '日常保值榜'
+  const secondaryRankBadge = isHolidayBoard
+    ? item.value_rank
+      ? `<span class="cross-rank-pill">保值榜 #${String(item.value_rank).padStart(2, '0')}</span>`
       : ''
-    : item.wuhan_rank
-      ? `<span class="cross-rank-pill">武汉榜 #${String(item.wuhan_rank).padStart(2, '0')}</span>`
+    : item.holiday_rank
+      ? `<span class="cross-rank-pill">假日榜 #${String(item.holiday_rank).padStart(2, '0')}</span>`
       : ''
 
   return `
@@ -278,15 +223,15 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'nationa
         <div class="drawer-badges">
           <span class="rank-pill">${primaryBoardLabel} #${String(item.rank ?? '—').padStart(2, '0')}</span>
           ${secondaryRankBadge}
-          <span class="origin-badge ${local ? 'local' : 'remote'}">${esc(item.shop_short_name || item.city || '武汉店')}</span>
+          <span class="origin-badge local">武汉本店现车</span>
           ${p?.archetype_badge ? `<span class="arch-pill">${esc(p.archetype_badge)}</span>` : ''}
           ${p?.gearbox_label ? `<span class="gb-pill ${gearboxClass(p.gearbox_tier)}">${esc(p.gearbox_label)}</span>` : ''}
         </div>
         <h2>${esc(item.title)}</h2>
-        <div class="drawer-sub">${esc([item.manufacturer, yearStr, mileStr, item.city || '武汉'].filter(Boolean).join(' · '))} · SKU ${esc(item.sku)}</div>
+        <div class="drawer-sub">${esc([item.manufacturer, yearStr, mileStr, '武汉本店直营'].filter(Boolean).join(' · '))} · SKU ${esc(item.sku)}</div>
         <div class="drawer-price-strip">
           <div class="dp-main">
-            <span class="dp-label">${local ? '全款现金价（本地直提）' : '到汉可比总价（含物流+上牌差）'}</span>
+            <span class="dp-label">武汉店全款现金价（免物流直提）</span>
             <span class="dp-num">${effWan.toFixed(2)}<small>万</small></span>
           </div>
           ${p?.msrp_wan ? `
@@ -295,7 +240,7 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'nationa
               <div><b>${p.discount_fold}折</b> · 比新车省 <b>${p.saved_wan?.toFixed(2)}万</b></div>
             </div>` : ''}
           <div class="dp-score">
-            <span>综合严选分</span>
+            <span>顾问综合分</span>
             <strong>${total != null ? total.toFixed(1) : '—'}</strong>
           </div>
         </div>
@@ -303,16 +248,16 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'nationa
     </div>
 
     <div class="landed-cost-box">
-      <div class="lc-item"><span>车源门店</span><strong>${esc(shopDisplay)}</strong></div>
-      <div class="lc-item"><span>裸车全款价</span><strong>${bareWan.toFixed(2)} 万</strong></div>
-      <div class="lc-item"><span>到汉物流费</span><strong>${local ? '0 元（免物流）' : `${logiYuan} 元`}${item.delivery_eta ? ` · ${esc(item.delivery_eta)}` : ''}</strong><small>${esc(logisticsSourceLabel(item.logistics_fee_source))}</small></div>
-      <div class="lc-item"><span>上牌服务费</span><strong>${plateYuan} 元${pdiffYuan > 0 ? `（含异地差+${pdiffYuan}）` : '（本地标准）'}</strong></div>
+      <div class="lc-item"><span>车源门店</span><strong>懂车帝汽车商城·武汉店</strong></div>
+      <div class="lc-item"><span>全款现金价</span><strong>${effWan.toFixed(2)} 万</strong></div>
+      <div class="lc-item"><span>物流与看车</span><strong>0 元（本店现车上架实看）</strong></div>
+      <div class="lc-item"><span>本地上牌服务费</span><strong>${plateYuan} 元（武汉标准）</strong></div>
     </div>
 
-    ${p?.recommend_reason ? `<div class="drawer-callout"><strong>买手推荐理由：</strong>${esc(p.recommend_reason)}</div>` : ''}
+    ${p?.recommend_reason ? `<div class="drawer-callout"><strong>顾问推荐理由：</strong>${esc(p.recommend_reason)}</div>` : ''}
 
     <section class="drawer-sec">
-      <h3>五维严选评分拆解</h3>
+      <h3>五维专业评分拆解</h3>
       ${scoreBarsHtml(item)}
     </section>
 
@@ -330,7 +275,7 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'nationa
     </section>
 
     <section class="drawer-sec">
-      <h3>节假日高配核验（来自汽车之家实测树）</h3>
+      <h3>核心配置核验（来自汽车之家实测树）</h3>
       <div class="feat-matrix">
         ${featMatrix.map(([k, v, cls]) => `<div class="fm-cell ${cls}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
       </div>
@@ -338,7 +283,7 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'nationa
 
     ${p?.inspection_checklist?.length ? `
     <section class="drawer-sec inspect-box">
-      <h3>到店看车 & 提车必检清单</h3>
+      <h3>武汉店现场看车 &amp; 提车必检清单</h3>
       <ul>${p.inspection_checklist.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
     </section>` : ''}
 
@@ -363,52 +308,33 @@ export function renderCompareDrawerBody(items: Listing[]): string {
   const cols = items.length
   const rows: { label: string; render: (x: Listing) => string }[] = [
     {
-      label: '榜单排名 / 定位',
+      label: '双榜排名 / 定位',
       render: (x) => {
         const rankBits: string[] = []
-        const natRank = x.board_scope === 'wuhan' ? x.national_rank : x.rank
-        const whRank = x.board_scope === 'wuhan' ? x.rank : x.wuhan_rank
-        if (whRank) rankBits.push(`武汉#${whRank}`)
-        if (natRank) rankBits.push(`全国#${natRank}`)
+        if (x.holiday_rank) rankBits.push(`假日榜#${x.holiday_rank}`)
+        if (x.value_rank) rankBits.push(`保值榜#${x.value_rank}`)
         const rankLbl = rankBits.length ? rankBits.join(' / ') : `#${x.rank ?? '—'}`
         return `<b>${esc(rankLbl)}</b> · ${esc(x.v3_profile?.archetype_badge || '严选')}`
       },
     },
     {
-      label: '来源门店',
-      render: (x) => {
-        const local = isLocalWuhan(x)
-        return `<span class="origin-badge ${local ? 'local' : 'remote'}">${esc(x.shop_short_name || x.city || '武汉店')}</span>`
-      },
-    },
-    {
-      label: '到汉可比价',
+      label: '全款现金价',
       render: (x) =>
-        `<strong class="cmp-price">${landedPrice(x).toFixed(2)}万</strong>${x.v3_profile?.discount_fold ? ` <small>(${x.v3_profile.discount_fold}折 / 原${x.v3_profile.msrp_wan}万)</small>` : ''}`,
-    },
-    {
-      label: '裸车+物流/上牌差',
-      render: (x) => {
-        const local = isLocalWuhan(x)
-        if (local) return `${cashPrice(x).toFixed(2)}万（本地免物流）`
-        const logi = Math.max(0, Math.round(x.logistics_fee_yuan ?? 0))
-        const pdiff = Math.max(0, Math.round(x.plate_fee_diff_yuan ?? 0))
-        return `裸车 ${cashPrice(x).toFixed(2)}万 + 物流${logi}元${pdiff > 0 ? ` + 上牌差${pdiff}元` : ''}`
-      },
+        `<strong class="cmp-price">${cashPrice(x).toFixed(2)}万</strong>${x.v3_profile?.discount_fold ? ` <small>(${x.v3_profile.discount_fold}折 / 原${x.v3_profile.msrp_wan}万)</small>` : ''}`,
     },
     {
       label: '上牌 / 里程',
       render: (x) => `${x.plate_year || x.model_year || '—'}年 · ${x.mileage_wan != null ? `${x.mileage_wan.toFixed(2)}万km` : '—'}`,
     },
     {
-      label: 'V3 综合分',
+      label: '当前榜单得分',
       render: (x) => `<strong class="cmp-score">${(x.total_score ?? 0).toFixed(1)}</strong>`,
     },
     {
       label: '分项得分',
       render: (x) => {
         const s = x.sort_scores
-        return `三大件 ${s?.powertrain_score?.toFixed(0) ?? '—'} / 配置 ${s?.config_score?.toFixed(0) ?? '—'} / 性价比 ${s?.value_price_score?.toFixed(0) ?? '—'} / 车况 ${s?.condition_score?.toFixed(0) ?? '—'}`
+        return `三大件 ${s?.powertrain_score?.toFixed(0) ?? '—'} / 空间 ${s?.space_score?.toFixed(0) ?? '—'} / 配置 ${s?.config_score?.toFixed(0) ?? '—'} / 车况 ${s?.condition_score?.toFixed(0) ?? '—'}`
       },
     },
     {
@@ -424,14 +350,14 @@ export function renderCompareDrawerBody(items: Listing[]): string {
       render: (x) => (x.v3_profile?.feature_highlights?.length ? esc(x.v3_profile.feature_highlights.join(' · ')) : '—'),
     },
     {
-      label: '轴距 / 级别',
+      label: '尺寸 / 级别',
       render: (x) => {
         const sp = x.specs || {}
-        return `${sp.wheelbase_mm ? `${sp.wheelbase_mm}mm` : '—'} · ${esc(sp.body_type || '—')}`
+        return `${sp.length_mm ? `${sp.length_mm}mm` : '—'} / 轴距${sp.wheelbase_mm ? `${sp.wheelbase_mm}mm` : '—'} · ${esc(sp.body_type || '—')}`
       },
     },
     {
-      label: '验车首要关注',
+      label: '现场验车重点',
       render: (x) => esc(x.v3_profile?.inspection_checklist?.[0] || '—'),
     },
   ]
@@ -476,36 +402,31 @@ export function renderMethodologyModalBody(): string {
   return `
     <div class="method-body">
       <div class="method-lead">
-        V3.2 针对<strong>“新世代高配大空间 SUV 主导 + 节假日低频省心开 + 轿车仅留极品备选”</strong>深度校准：重仓现代座舱与 360 视野，终结老合资靠虚高指导价折数刷榜，并对准新比亚迪 DM-i 等串并联电混开放有条件准入。
+        V4.0 彻底移除一切外地异地调拨车源，<strong>100% 锁定懂车帝汽车商城·武汉店（shop_id=118608）本地现车</strong>，并针对两类截然不同的真实买家需求提供两份独立专业榜单。
       </div>
       <div class="method-grid">
         <div class="method-card veto">
-          <h4>一、风控铁律 &amp; 电混分层准入</h4>
+          <h4>视角一：节假日长停 · 大空间高配省心榜</h4>
           <ul>
-            <li><strong>否决纯电（BEV）与老旧/准营运插混</strong>：无家充久停否决纯电及 2020 前双离合老插混；<strong>放行 2021+ 准新 E-CVT 串并联电混（如 DM-i）</strong>，但严卡车龄≤5.5年、里程≤7.5万km、年均≤3.2万km 防脱保与网约退役车。</li>
-            <li><strong>否决三缸发动机</strong>：剔除 1.0T/1.2T/1.3T/1.5T 三缸机型，锁死四缸机。</li>
-            <li><strong>否决干式双离合</strong>：剔除 DQ200 等干式双离合，防久停粘连与拥堵过热顿挫。</li>
-            <li><strong>实时清理已售与隐藏锁单</strong>：每日对账接口 <code>product_status</code>，已售清出、锁单隐藏不出榜。</li>
+            <li><strong>适用人群</strong>：平时停地库两三周不开，只在节假日/周末全家自驾或返乡跑高速；追求大空间、高配置与外地随处好修。</li>
+            <li><strong>专属排雷</strong>：一票否决纯电与全部插混（防长停亏电与绿牌保费倒贴）、三缸、干式双离合、手动挡、高零整比老豪车及微型/小型车。</li>
+            <li><strong>权重（28%空间 + 28%耐静置好修 + 24%智驾舒适高配 + 12%车况 + 8%全款折旧）</strong>：对市区油耗脱敏，重奖 6AT/9AT、多点电喷、国民保有量神车及 L2 巡航/360全景/电尾门，严罚停产冷门与高暗电流车型。</li>
           </ul>
         </div>
         <div class="method-card weights">
-          <h4>二、V3.2 五维评分权重（满分 100）</h4>
+          <h4>视角二：日常通勤 · 保值省心硬通货榜</h4>
           <ul>
-            <li><strong>现代座舱与智驾配置（28%）</strong>：重仓 ≥12寸大屏+CarPlay、全液晶仪表、360全景、座椅加热/通风、双电调、L2 与 HUD，淘汰 8 寸小屏毛坯老车。</li>
-            <li><strong>SUV 形态与立体空间（20%）</strong>：55% 看车身形态（紧凑/中型 SUV 满分，轿车降权作备选）+ 45% 看轴距/车宽/车高三维空间。</li>
-            <li><strong>三大件可靠性（20%）</strong>：AT、丰田 CVT 与准新 E-CVT 电混第一梯队，一线成熟湿式双离合（长城/吉利/长安）客观缩小分差，冷门/老豪华重罚。</li>
-            <li><strong>实表里程与代际车龄（18%）</strong>：严守 5–6 万km 大保养分水岭，陡峭化 6 年以上老车衰减，并对年均 >2.2万km 高频车扣分预警。</li>
-            <li><strong>真实到汉价格值（14%）</strong>：80% 看全包到汉落地实价，封顶 3.2 折虚高指导价折扣加成。</li>
+            <li><strong>适用人群</strong>：每日上下班高频代步或家庭首台全能车；看重三大件零故障、低油耗与三年后再出手的高残值流通性。</li>
+            <li><strong>专属排雷</strong>：否决纯电、老架构/疑似营运插混、三缸、干式双离合与老豪车；<strong>对准新低里程 E-CVT 电混（如秦PLUS DM-i）开放参评</strong>。</li>
+            <li><strong>权重（35%三大件与二手保值率 + 22%低里程车况 + 18%全款与油耗经济性 + 15%实用安全配置 + 10%均衡空间）</strong>：取消反轿车偏见，让马自达/丰田/大众AT/通用B级车与省心SUV同台公平竞技。</li>
           </ul>
         </div>
       </div>
       <div class="method-tips">
-        <h4>三、武汉榜 &amp; 全国榜双榜口径与提车必做</h4>
+        <h4>武汉本店现场验车与节假日长停必做事项</h4>
         <ol>
-          <li><strong>武汉榜（本地直提 Top 30）</strong>：仅筛选武汉直营店本地现车，免物流费、本地上牌标准（500 元），可随时到店实看试驾，独立排出本地 Top 30。</li>
-          <li><strong>全国榜（全国直营到汉 Top 30）</strong>：覆盖武汉、长沙、合肥、南京、郑州、重庆、成都等官方直营店/仓，自动计入到汉官方物流费与异地上牌差额（500 元），严格卡死<strong>到汉总价 ≤ 6.0 万</strong>统一横评。</li>
-          <li><strong>燃油车测 12V 电瓶 / 插混查三电与强制保电</strong>：油车现场测蓄电池 SOH（&lt;60% 要求换新）；DM-i 核查非营运与 8年/15万km 法定三电质保，久停前强制保电至 50%–60% SOC。</li>
-          <li><strong>排查常电与大保养节点</strong>：拆掉私接 24 小时常电记录仪；接近 6 万公里车源重点检查变速箱油与四驱分动箱油状态。</li>
+          <li><strong>现场上架验底盘 + 实测 12V 电瓶</strong>：所有上榜车源均在武汉本店，务必举升看底盘防尘套/水泵油底壳，并用蓄电池仪测 12V 电瓶 SOH（低于 65% 直接谈免费换新）。</li>
+          <li><strong>排查私接常电与待机耗电</strong>：拆掉前车主私接的 24 小时停车监控常电线；带车联网国产 SUV 长停超 20 天建议备百元锂电搭电宝。</li>
         </ol>
       </div>
     </div>

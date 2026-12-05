@@ -7,6 +7,7 @@ export type DataIssue = {
 
 export type SortScores = {
   score_version?: string
+  mode?: string
   total_score?: number | null
   powertrain_score?: number
   config_score?: number | null
@@ -78,7 +79,7 @@ export type V3Profile = {
   discount_fold: number | null
   saved_wan: number | null
   powertrain_summary: string
-  gearbox_tier: 'AT' | 'CVT' | 'WET_DCT' | 'MT' | 'OTHER' | string
+  gearbox_tier: 'AT' | 'CVT' | 'WET_DCT' | 'E_CVT' | 'MT' | 'OTHER' | string
   gearbox_label: string
   engine_summary: string
   intake: string
@@ -94,6 +95,8 @@ export type V3Profile = {
   maintenance_estimate: string
   reliability_notes: string[]
 }
+
+export type BoardKey = 'holiday' | 'value'
 
 export type Listing = {
   sku: string
@@ -126,16 +129,22 @@ export type Listing = {
   manufacturer?: string
   sale_status?: string
   total_score?: number | null
+  value_total_score?: number | null
   evaluation?: string
+  value_evaluation?: string
   rank?: number | null
+  holiday_rank?: number | null
+  value_rank?: number | null
   wuhan_rank?: number | null
   national_rank?: number | null
   board_scope?: BoardKey | string
   sort_scores?: SortScores
+  value_sort_scores?: SortScores
   owner_reviews?: OwnerReviews
   specs?: Specs
   detailed_config?: Specs
   v3_profile?: V3Profile | null
+  value_profile?: V3Profile | null
   score_version?: string
   cash_price_wan?: number
   effective_price_wan?: number
@@ -160,8 +169,6 @@ export type ShopSummary = {
   top_count?: number
 }
 
-export type BoardKey = 'wuhan' | 'national'
-
 export type BoardMeta = {
   key?: BoardKey
   label?: string
@@ -184,9 +191,9 @@ export type Meta = {
   shop_scope?: string
   shops?: ShopSummary[]
   boards?: Partial<Record<BoardKey, BoardMeta>>
-  wuhan_ranked_count?: number
-  wuhan_eligible_count?: number
-  wuhan_display_score_floor?: number | null
+  value_ranked_count?: number
+  value_eligible_count?: number
+  value_display_score_floor?: number | null
   pricing_policy?: string
   captured_at?: string
   ranked_at?: string
@@ -202,15 +209,17 @@ export type Meta = {
     ev_phev?: number
     three_cyl?: number
     dry_dct?: number
+    luxury_or_rare?: number
+    small_or_mt?: number
   }
   display_limit?: number
   score_version?: string
   sort_weights?: Record<string, number>
+  sort_weights_value?: Record<string, number>
   sort_formula?: string
   notes?: string
   filter_pipeline?: string
 }
 
-export type ShopScopeKey = 'all' | 'wuhan' | 'low_freight'
-export type PresetKey = 'all' | 'wuhan' | 'at' | 'under5' | 'lowmile' | 'suv' | 'sedan_b' | 'l2'
+export type PresetKey = 'all' | 'at' | 'under5' | 'lowmile' | 'suv' | 'sedan' | 'l2'
 export type SortKey = 'recommend' | 'price' | 'discount' | 'mileage' | 'config' | 'powertrain'

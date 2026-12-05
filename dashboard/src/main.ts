@@ -23,21 +23,19 @@ import {
   type TodayMode,
   type TodayUpdates,
 } from './today'
-import type { BoardKey, Listing, Meta, PresetKey, ShopScopeKey, SortKey } from './types'
+import type { BoardKey, Listing, Meta, PresetKey, SortKey } from './types'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
-let wuhanListings: Listing[] = []
-let nationalListings: Listing[] = []
+let holidayListings: Listing[] = []
+let valueListings: Listing[] = []
 let meta: Meta | null = null
 let todayData: TodayUpdates = missingToday('尚未加载')
 let highlightSkus = new Set<string>()
 
 const state = {
-  board: 'wuhan' as BoardKey,
+  board: 'holiday' as BoardKey,
   preset: 'all' as PresetKey,
-  shopScope: 'all' as ShopScopeKey,
-  city: '',
   sort: 'recommend' as SortKey,
   q: '',
   priceMax: '',
@@ -48,49 +46,33 @@ const state = {
 }
 
 function activeListings(): Listing[] {
-  return state.board === 'wuhan' ? wuhanListings : nationalListings
+  return state.board === 'holiday' ? holidayListings : valueListings
 }
 
 function findListingBySku(sku: string): Listing | undefined {
-  return activeListings().find((x) => x.sku === sku) || nationalListings.find((x) => x.sku === sku) || wuhanListings.find((x) => x.sku === sku)
+  return (
+    activeListings().find((x) => x.sku === sku) ||
+    holidayListings.find((x) => x.sku === sku) ||
+    valueListings.find((x) => x.sku === sku)
+  )
 }
 
 function boardFromSearch(search: string): BoardKey {
   const value = new URLSearchParams(search).get('board')
-  return value === 'national' ? 'national' : 'wuhan'
+  return value === 'value' ? 'value' : 'holiday'
 }
 
 function setBoard(next: BoardKey) {
   if (state.board === next) return
   state.board = next
-  if (next === 'wuhan') {
-    state.shopScope = 'all'
-    state.city = ''
-    if (state.preset === 'wuhan') state.preset = 'all'
-  }
   const url = new URL(location.href)
   url.searchParams.set('board', next)
   history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
   renderApp()
 }
 
-function landedPrice(item: Listing): number {
-  return Number(item.effective_price_wan ?? item.landed_price_wan ?? item.price)
-}
-
 function cashPrice(item: Listing): number {
-  return Number(item.cash_price_wan ?? item.price)
-}
-
-function isLocalWuhan(item: Listing): boolean {
-  if (typeof item.is_local_wuhan === 'boolean') return item.is_local_wuhan
-  return item.shop_id === '118608' || item.city === '武汉'
-}
-
-function originShortLabel(item: Listing): string {
-  if (item.shop_short_name) return item.shop_short_name
-  if (item.city) return `${item.city}店`
-  return isLocalWuhan(item) ? '武汉店' : '直营店'
+  return Number(item.effective_price_wan ?? item.cash_price_wan ?? item.price)
 }
 
 function fmtTime(iso?: string): string {
@@ -125,18 +107,16 @@ function matchesPreset(item: Listing, preset: PresetKey): boolean {
   const p = item.v3_profile
   const bt = String(item.specs?.body_type || '')
   switch (preset) {
-    case 'wuhan':
-      return isLocalWuhan(item)
     case 'at':
       return p?.gearbox_tier === 'AT' || p?.gearbox_tier === 'E_CVT'
     case 'under5':
-      return landedPrice(item) <= 5.0
+      return cashPrice(item) <= 5.0
     case 'lowmile':
       return (item.mileage_wan ?? 99) <= 4.0
     case 'suv':
-      return isSuv(item) || String(p?.drive_short || '').includes('四驱')
-    case 'sedan_b':
-      return bt.includes('中型车')
+      return isSuv(item)
+    case 'sedan':
+      return bt.includes('车') && !bt.toUpperCase().includes('SUV') && !bt.toUpperCase().includes('MPV')
     case 'l2':
       return hasL2(item)
     default:
@@ -144,31 +124,17 @@ function matchesPreset(item: Listing, preset: PresetKey): boolean {
   }
 }
 
-function matchesShopScope(item: Listing): boolean {
-  if (state.board === 'wuhan') return true
-  if (state.shopScope === 'wuhan') return isLocalWuhan(item)
-  if (state.shopScope === 'low_freight') {
-    return isLocalWuhan(item) || (item.logistics_fee_yuan ?? 9999) <= 1000
-  }
-  return true
-}
-
 function filteredListings(): Listing[] {
   const source = activeListings()
   const q = state.q.trim().toLowerCase()
   const pMax = state.priceMax === '' ? null : Number(state.priceMax)
   let rows = source.filter((item) => {
-    if (!matchesShopScope(item)) return false
-    if (state.board === 'national' && state.city && (item.city || '') !== state.city) return false
     if (!matchesPreset(item, state.preset)) return false
-    if (pMax != null && !Number.isNaN(pMax) && landedPrice(item) > pMax) return false
+    if (pMax != null && !Number.isNaN(pMax) && cashPrice(item) > pMax) return false
     if (q) {
       const hay = [
         item.sku,
         item.title,
-        item.city || '',
-        item.shop_short_name || '',
-        item.shop_name || '',
         item.brand || '',
         item.manufacturer || '',
         item.v3_profile?.gearbox_label || '',
@@ -184,7 +150,7 @@ function filteredListings(): Listing[] {
   rows = [...rows]
   switch (state.sort) {
     case 'price':
-      rows.sort((a, b) => landedPrice(a) - landedPrice(b) || (a.rank ?? 99) - (b.rank ?? 99))
+      rows.sort((a, b) => cashPrice(a) - cashPrice(b) || (a.rank ?? 99) - (b.rank ?? 99))
       break
     case 'discount':
       rows.sort(
@@ -218,26 +184,18 @@ function filteredListings(): Listing[] {
 }
 
 function isDefaultView(): boolean {
-  return (
-    state.preset === 'all' &&
-    (state.board === 'wuhan' || state.shopScope === 'all') &&
-    (state.board === 'wuhan' || !state.city) &&
-    state.sort === 'recommend' &&
-    !state.q.trim() &&
-    !state.priceMax
-  )
+  return state.preset === 'all' && state.sort === 'recommend' && !state.q.trim() && !state.priceMax
 }
 
 function presetCounts(): Record<PresetKey, number> {
   const source = activeListings()
   return {
     all: source.length,
-    wuhan: source.filter((x) => matchesPreset(x, 'wuhan')).length,
     at: source.filter((x) => matchesPreset(x, 'at')).length,
     under5: source.filter((x) => matchesPreset(x, 'under5')).length,
     lowmile: source.filter((x) => matchesPreset(x, 'lowmile')).length,
     suv: source.filter((x) => matchesPreset(x, 'suv')).length,
-    sedan_b: source.filter((x) => matchesPreset(x, 'sedan_b')).length,
+    sedan: source.filter((x) => matchesPreset(x, 'sedan')).length,
     l2: source.filter((x) => matchesPreset(x, 'l2')).length,
   }
 }
@@ -249,12 +207,7 @@ function cardInnerHtml(item: Listing, hero = false): string {
   const compared = state.compareSkus.includes(item.sku)
   const isNewTop = highlightSkus.has(item.sku)
   const topClass = item.rank && item.rank <= 3 ? `top-card-${item.rank}` : ''
-  const local = isLocalWuhan(item)
-  const effWan = landedPrice(item)
-  const bareWan = cashPrice(item)
-  const logiYuan = Math.max(0, Math.round(item.logistics_fee_yuan ?? 0))
-  const pdiffYuan = Math.max(0, Math.round(item.plate_fee_diff_yuan ?? 0))
-  const originLbl = originShortLabel(item)
+  const effWan = cashPrice(item)
   const yearMile = [
     item.plate_year ? `${item.plate_year}年` : '',
     item.mileage_wan != null ? `${item.mileage_wan.toFixed(2)}万km` : '',
@@ -267,18 +220,13 @@ function cardInnerHtml(item: Listing, hero = false): string {
     .join(' · ')
   const feats = (p?.feature_highlights || []).slice(0, hero ? 7 : 6)
 
-  const breakdownHtml = local
-    ? `<div class="cost-breakdown local">武汉店本地提车 · 免物流费（本地上牌费 500 元）</div>`
-    : `<div class="cost-breakdown remote">裸车 ${bareWan.toFixed(2)}万 + 官方物流 ${logiYuan}元${pdiffYuan > 0 ? ` + 异地上牌差 ${pdiffYuan}元` : ''}</div>`
-
-  const originBadgeText = local ? '武汉本地' : `${originLbl}${logiYuan > 0 ? ` · ${logiYuan}物流` : ''}`
   const crossRankBadge =
-    state.board === 'wuhan'
-      ? item.national_rank
-        ? `<span class="cross-rank-chip">全国#${item.national_rank}</span>`
+    state.board === 'holiday'
+      ? item.value_rank
+        ? `<span class="cross-rank-chip">保值榜#${item.value_rank}</span>`
         : ''
-      : item.wuhan_rank
-        ? `<span class="cross-rank-chip">武汉#${item.wuhan_rank}</span>`
+      : item.holiday_rank
+        ? `<span class="cross-rank-chip">假日榜#${item.holiday_rank}</span>`
         : ''
 
   return `
@@ -296,25 +244,25 @@ function cardInnerHtml(item: Listing, hero = false): string {
           <button type="button" class="cmp-toggle ${compared ? 'active' : ''}" data-cmp-toggle="${esc(item.sku)}" aria-pressed="${compared ? 'true' : 'false'}">
             ${compared ? '✓ 已选对比' : '+ 对比'}
           </button>
-          <span class="media-score">严选 <strong>${total != null ? total.toFixed(1) : '—'}</strong></span>
+          <span class="media-score">顾问分 <strong>${total != null ? total.toFixed(1) : '—'}</strong></span>
         </div>
       </div>
       <div class="card-body">
         <div class="card-head-meta">
           <div class="head-meta-left">
-            <span class="origin-badge ${local ? 'local' : 'remote'}">${esc(originBadgeText)}</span>
+            <span class="origin-badge local">武汉本店</span>
             <span class="card-sub">${esc(yearMile)}</span>
           </div>
-          <span class="head-score-desktop">严选分 <strong>${total != null ? total.toFixed(1) : '—'}</strong></span>
+          <span class="head-score-desktop">顾问分 <strong>${total != null ? total.toFixed(1) : '—'}</strong></span>
         </div>
         <h3 class="card-title" data-open-detail="${esc(item.sku)}" title="${esc(item.title)}">${esc(item.title)}</h3>
 
         <div class="price-block">
           <span class="cash-price">${effWan.toFixed(2)}<small>万</small></span>
-          <span class="price-tag-mini">${local ? '现金价' : '到汉价'}</span>
+          <span class="price-tag-mini">全款现金价</span>
           ${p?.msrp_wan ? `<span class="msrp-info"><del>${p.msrp_wan.toFixed(2)}万</del>${p.saved_wan ? `<b class="saved-badge">省${p.saved_wan.toFixed(1)}万</b>` : ''}</span>` : ''}
         </div>
-        ${breakdownHtml}
+        <div class="cost-breakdown local">武汉本店现车直提 · 免物流费（可现场举升验底盘）</div>
 
         <div class="mech-bar">
           <span class="gb-badge ${gearboxClass(p?.gearbox_tier)}">${esc(p?.gearbox_label || '自动')}</span>
@@ -329,7 +277,7 @@ function cardInnerHtml(item: Listing, hero = false): string {
         <p class="advisor-line" title="${esc(p?.recommend_reason || item.evaluation || '')}">${esc(p?.recommend_reason || item.evaluation || '')}</p>
 
         <div class="card-actions">
-          <button type="button" class="btn-report" data-open-detail="${esc(item.sku)}">买手报告 &amp; 验车</button>
+          <button type="button" class="btn-report" data-open-detail="${esc(item.sku)}">顾问报告 &amp; 验车</button>
           <a class="btn-ghost" href="?sku=${encodeURIComponent(item.sku)}">参配</a>
           <a class="btn-ghost" href="${esc(item.detail_url)}" target="_blank" rel="noopener noreferrer">原车 ↗</a>
         </div>
@@ -338,30 +286,27 @@ function cardInnerHtml(item: Listing, hero = false): string {
 }
 
 function mastheadHtml(): string {
-  const isWuhan = state.board === 'wuhan'
-  const wuhanMeta = meta?.boards?.wuhan
-  const nationalMeta = meta?.boards?.national
+  const isHoliday = state.board === 'holiday'
+  const bMeta = isHoliday ? meta?.boards?.holiday : meta?.boards?.value
 
-  const activeOnSale = isWuhan ? (wuhanMeta?.on_sale_count ?? '—') : (nationalMeta?.on_sale_count ?? meta?.on_sale_count ?? '—')
-  const activeVetoed = isWuhan ? (wuhanMeta?.vetoed_count ?? '—') : (nationalMeta?.vetoed_count ?? meta?.vetoed_count ?? '—')
-  const activeReserved = isWuhan ? (wuhanMeta?.reserved_count ?? 0) : (nationalMeta?.reserved_count ?? meta?.reserved_count ?? 0)
-  const activeEligible = isWuhan ? (wuhanMeta?.eligible_count ?? meta?.wuhan_eligible_count) : (nationalMeta?.eligible_count ?? meta?.library_scored_count)
+  const activeOnSale = bMeta?.on_sale_count ?? meta?.on_sale_count ?? '—'
+  const activeVetoed = bMeta?.vetoed_count ?? meta?.vetoed_count ?? '—'
+  const activeReserved = bMeta?.reserved_count ?? meta?.reserved_count ?? 0
+  const activeEligible = bMeta?.eligible_count ?? meta?.library_scored_count
   const currentList = activeListings()
   const rankedCnt = currentList.length
-  const localCntInNational = nationalListings.filter(isLocalWuhan).length
-  const remoteCntInNational = Math.max(0, nationalListings.length - localCntInNational)
-  const wuhanFloor = wuhanMeta?.display_score_floor ?? meta?.wuhan_display_score_floor
+  const floor = bMeta?.display_score_floor
   const todayBadge = todayData.has_snapshot
     ? todayData.counts.added + todayData.counts.updated_price + todayData.counts.removed_sold
     : 0
 
-  const eyebrow = isWuhan
-    ? 'DONGCHEDI WUHAN · LOCAL DIRECT SHOP'
-    : 'DONGCHEDI NATIONAL · DIRECT SHOPS → WUHAN'
-  const heading = isWuhan ? `武汉榜 · 本地直提 Top ${rankedCnt || 30}` : `全国榜 · 直营到汉 Top ${rankedCnt || 30}`
-  const lead = isWuhan
-    ? '聚焦武汉官方直营店本地现车，免异地物流费、本地上牌标准，可随时到店实看试驾，独立执行 V3.2 严选排名。'
-    : '覆盖全国多城官方直营店仓（武汉/长沙/合肥/南京/郑州/重庆/成都），自动计入官方到汉物流费与异地上牌差额，统一以到汉总价≤6万横评。'
+  const eyebrow = 'DONGCHEDI WUHAN STORE (118608) · DUAL ADVISOR BOARDS'
+  const heading = isHoliday
+    ? `视角一 · 节假日长停大空间高配榜 Top ${rankedCnt || 30}`
+    : `视角二 · 日常通勤保值硬通货榜 Top ${rankedCnt || 30}`
+  const lead = isHoliday
+    ? '仅收录懂车帝武汉本店现车。针对“只在节假日开 + 大空间 + 高配置 + 维修省心”定制：禁纯电插混与冷门豪车，重奖 6AT/多点电喷耐静置总成与 L2/360/电尾门长途高配。'
+    : '仅收录懂车帝武汉本店现车。针对“日常高频通勤 + 零故障省油 + 三年后高残值”定制：轿/SUV同台竞技，优选创驰蓝天/TNGA/爱信6AT/通用9AT及准新DM-i流通硬通货。'
 
   return `
     <header class="masthead">
@@ -372,96 +317,69 @@ function mastheadHtml(): string {
           <p class="lead">${lead}</p>
         </div>
         <div class="masthead-actions">
-          <button type="button" class="action-pill" id="btn-open-methodology">选车铁律</button>
+          <button type="button" class="action-pill" id="btn-open-methodology">双榜逻辑</button>
           <button type="button" class="action-pill accent" id="btn-open-today">
             今日变动${todayBadge > 0 ? `<span class="action-count">${todayBadge}</span>` : ''}
           </button>
         </div>
       </div>
 
-      <nav class="board-switcher" role="tablist" aria-label="切换榜单">
+      <nav class="board-switcher" role="tablist" aria-label="切换选车视角榜单">
         <button
           type="button"
           role="tab"
-          aria-selected="${isWuhan ? 'true' : 'false'}"
-          class="board-tab ${isWuhan ? 'active' : ''}"
-          data-board="wuhan"
+          aria-selected="${isHoliday ? 'true' : 'false'}"
+          class="board-tab ${isHoliday ? 'active' : ''}"
+          data-board="holiday"
         >
           <span class="bt-main">
-            <strong>武汉榜</strong>
-            <span class="bt-count">Top ${wuhanListings.length}</span>
+            <strong>节假日大空间高配榜</strong>
+            <span class="bt-count">Top ${holidayListings.length}</span>
           </span>
-          <span class="bt-sub">本地直提 · 免物流现车</span>
+          <span class="bt-sub">大空间 · 高配智驾 · 耐长停好修</span>
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected="${!isWuhan ? 'true' : 'false'}"
-          class="board-tab ${!isWuhan ? 'active' : ''}"
-          data-board="national"
+          aria-selected="${!isHoliday ? 'true' : 'false'}"
+          class="board-tab ${!isHoliday ? 'active' : ''}"
+          data-board="value"
         >
           <span class="bt-main">
-            <strong>全国榜</strong>
-            <span class="bt-count">Top ${nationalListings.length}</span>
+            <strong>日常保值硬通货榜</strong>
+            <span class="bt-count">Top ${valueListings.length}</span>
           </span>
-          <span class="bt-sub">全国直营 · 含运费到汉比价</span>
+          <span class="bt-sub">三大件稳 · 低耗省心 · 高残值流通</span>
         </button>
       </nav>
 
-      <div class="funnel-strip" aria-label="数据清洗漏斗">
-        <span class="funnel-chip">${isWuhan ? '武汉在售' : '全国在售'} <b>${activeOnSale}</b></span>
+      <div class="funnel-strip" aria-label="武汉本店清洗漏斗">
+        <span class="funnel-chip">武汉本店在售 <b>${activeOnSale}</b></span>
         <span class="funnel-sep">→</span>
-        <span class="funnel-chip veto">铁律否决 <b>-${activeVetoed}</b></span>
+        <span class="funnel-chip veto">专项否决 <b>-${activeVetoed}</b></span>
         ${activeReserved > 0 ? `<span class="funnel-sep">→</span><span class="funnel-chip muted">锁单藏 <b>${activeReserved}</b></span>` : ''}
-        ${activeEligible != null ? `<span class="funnel-sep">→</span><span class="funnel-chip">参评 <b>${activeEligible}</b></span>` : ''}
+        ${activeEligible != null ? `<span class="funnel-sep">→</span><span class="funnel-chip">合格参评 <b>${activeEligible}</b></span>` : ''}
         <span class="funnel-sep">→</span>
-        <span class="funnel-chip final">${
-          isWuhan
-            ? `武汉榜 <b>Top ${rankedCnt}</b>${wuhanFloor != null ? `（≥${Number(wuhanFloor).toFixed(1)}分）` : ''}`
-            : `全国榜 <b>Top ${rankedCnt}</b>${rankedCnt ? `（汉${localCntInNational}/外${remoteCntInNational}）` : ''}`
-        }</span>
+        <span class="funnel-chip final">${isHoliday ? '假日榜' : '保值榜'} <b>Top ${rankedCnt}</b>${floor != null ? `（≥${Number(floor).toFixed(1)}分）` : ''}</span>
         <span class="funnel-time">更新 ${esc(fmtTime(meta?.ranked_at))}</span>
       </div>
     </header>`
 }
 
 function stickyBarHtml(shown: Listing[]): string {
-  const isWuhan = state.board === 'wuhan'
   const source = activeListings()
   const counts = presetCounts()
-  const presets: [PresetKey, string][] = isWuhan
-    ? [
-        ['all', `全部 ${counts.all}`],
-        ['suv', `SUV/四驱 ${counts.suv}`],
-        ['l2', `L2智驾 ${counts.l2}`],
-        ['lowmile', `4万km内 ${counts.lowmile}`],
-        ['under5', `5万内 ${counts.under5}`],
-        ['at', `AT/电混 ${counts.at}`],
-        ['sedan_b', `B级轿 ${counts.sedan_b}`],
-      ]
-    : [
-        ['all', `全部 ${counts.all}`],
-        ['wuhan', `武汉本地 ${counts.wuhan}`],
-        ['suv', `SUV/四驱 ${counts.suv}`],
-        ['l2', `L2智驾 ${counts.l2}`],
-        ['lowmile', `4万km内 ${counts.lowmile}`],
-        ['under5', `5万内 ${counts.under5}`],
-        ['at', `AT/电混 ${counts.at}`],
-        ['sedan_b', `B级轿 ${counts.sedan_b}`],
-      ]
-  const avgPrice = shown.length ? (shown.reduce((a, b) => a + landedPrice(b), 0) / shown.length).toFixed(2) : '—'
-  const activeFilterCount =
-    (state.q.trim() ? 1 : 0) +
-    (state.priceMax ? 1 : 0) +
-    (!isWuhan && state.shopScope !== 'all' ? 1 : 0) +
-    (!isWuhan && state.city ? 1 : 0)
-
-  const scopeChip =
-    !isWuhan && state.shopScope === 'wuhan'
-      ? `<button type="button" class="active-chip" id="btn-clear-scope">仅武汉 ×</button>`
-      : !isWuhan && state.shopScope === 'low_freight'
-        ? `<button type="button" class="active-chip" id="btn-clear-scope">运费≤1k ×</button>`
-        : ''
+  const presets: [PresetKey, string][] = [
+    ['all', `全部 ${counts.all}`],
+    ['suv', `SUV ${counts.suv}`],
+    ['sedan', `轿车 ${counts.sedan}`],
+    ['at', `AT/电混 ${counts.at}`],
+    ['l2', `L2智驾 ${counts.l2}`],
+    ['lowmile', `4万km内 ${counts.lowmile}`],
+    ['under5', `5万内 ${counts.under5}`],
+  ]
+  const avgPrice = shown.length ? (shown.reduce((a, b) => a + cashPrice(b), 0) / shown.length).toFixed(2) : '—'
+  const activeFilterCount = (state.q.trim() ? 1 : 0) + (state.priceMax ? 1 : 0)
 
   return `
     <section class="sticky-bar" aria-label="筛选与排序">
@@ -476,25 +394,23 @@ function stickyBarHtml(shown: Listing[]): string {
       <div class="bar-ctrl-row">
         <div class="bar-stats">
           <strong>${shown.length}</strong><span class="bar-total">/${source.length}台</span>
-          <span class="bar-avg">${isWuhan ? '全款均' : '到汉均'} <b>${avgPrice}万</b></span>
-          ${scopeChip}
-          ${!isWuhan && state.city ? `<button type="button" class="active-chip" id="btn-clear-city">${esc(state.city)} ×</button>` : ''}
+          <span class="bar-avg">全款均价 <b>${avgPrice}万</b></span>
           ${state.q.trim() ? `<button type="button" class="active-chip" id="btn-clear-q">${esc(state.q.trim())} ×</button>` : ''}
           ${state.priceMax ? `<button type="button" class="active-chip" id="btn-clear-pmax">≤${esc(state.priceMax)}万 ×</button>` : ''}
         </div>
 
         <div class="desktop-only-inputs">
-          <input id="ctrl-q" type="search" placeholder="${isWuhan ? '搜车型 / 品牌' : '搜车型 / 城市 / 品牌'}" value="${esc(state.q)}" />
-          <input id="ctrl-pmax" type="number" min="0" max="6" step="0.1" placeholder="${isWuhan ? '现金上限' : '到汉上限'}" value="${esc(state.priceMax)}" />
+          <input id="ctrl-q" type="search" placeholder="搜武汉本店车型 / 品牌" value="${esc(state.q)}" />
+          <input id="ctrl-pmax" type="number" min="0" max="6" step="0.1" placeholder="全款上限(万)" value="${esc(state.priceMax)}" />
         </div>
 
         <div class="bar-actions">
           <select id="ctrl-sort" aria-label="排序方式">
-            <option value="recommend" ${state.sort === 'recommend' ? 'selected' : ''}>综合严选</option>
-            <option value="powertrain" ${state.sort === 'powertrain' ? 'selected' : ''}>三大件稳</option>
+            <option value="recommend" ${state.sort === 'recommend' ? 'selected' : ''}>顾问综合排名</option>
+            <option value="powertrain" ${state.sort === 'powertrain' ? 'selected' : ''}>三大件最稳</option>
             <option value="config" ${state.sort === 'config' ? 'selected' : ''}>高配优先</option>
             <option value="discount" ${state.sort === 'discount' ? 'selected' : ''}>折数最低</option>
-            <option value="price" ${state.sort === 'price' ? 'selected' : ''}>${isWuhan ? '现金价低' : '到汉总价'}</option>
+            <option value="price" ${state.sort === 'price' ? 'selected' : ''}>现金价最低</option>
             <option value="mileage" ${state.sort === 'mileage' ? 'selected' : ''}>里程最低</option>
           </select>
           <button type="button" class="filter-sheet-btn ${activeFilterCount > 0 ? 'has-active' : ''}" id="btn-open-filter">
@@ -535,8 +451,8 @@ function drawerHostHtml(shownCount: number): string {
   if (state.drawerMode === 'detail' && state.activeSku) {
     const item = findListingBySku(state.activeSku)
     if (item) {
-      const boardLbl = item.board_scope === 'wuhan' || (state.board === 'wuhan' && isLocalWuhan(item)) ? '武汉榜' : '全国榜'
-      title = `买手深度报告 · ${boardLbl} #${String(item.rank ?? '—').padStart(2, '0')}`
+      const boardLbl = state.board === 'holiday' ? '节假日大空间榜' : '日常保值硬通货榜'
+      title = `顾问深度报告 · ${boardLbl} #${String(item.rank ?? '—').padStart(2, '0')}`
       body = renderDetailDrawerBody(item, state.board)
       extraCls = 'wide'
     }
@@ -544,36 +460,27 @@ function drawerHostHtml(shownCount: number): string {
     const selected = state.compareSkus
       .map((sku) => findListingBySku(sku))
       .filter((x): x is Listing => Boolean(x))
-    title = `严选车源横向对比（${selected.length} 台）`
+    title = `武汉店严选现车横向对比（${selected.length} 台）`
     body = renderCompareDrawerBody(selected)
     extraCls = 'extra-wide'
   } else if (state.drawerMode === 'filter') {
-    const cityMap = new Map<string, number>()
-    for (const item of source) {
-      const c = item.city || (isLocalWuhan(item) ? '武汉' : '')
-      if (c) cityMap.set(c, (cityMap.get(c) || 0) + 1)
-    }
-    const cityCounts = [...cityMap.entries()].sort((a, b) => b[1] - a[1])
-    title = state.board === 'wuhan' ? '武汉榜筛选、预算与排序' : '全国榜门店范围、预算与排序'
+    title = state.board === 'holiday' ? '节假日大空间榜筛选与排序' : '日常保值硬通货榜筛选与排序'
     body = renderFilterSheetBody({
       board: state.board,
       q: state.q,
       priceMax: state.priceMax,
       sort: state.sort,
-      shopScope: state.shopScope,
-      city: state.city,
-      cityCounts,
       shownCount,
       totalCount: source.length,
     })
     extraCls = 'compact-sheet'
   } else if (state.drawerMode === 'methodology') {
-    title = 'V3 选车铁律与评分方法论'
+    title = 'V4 武汉本店双视角选车方法论'
     body = renderMethodologyModalBody()
     extraCls = 'wide'
   } else if (state.drawerMode === 'today') {
-    const allBoardSkus = new Set([...wuhanListings.map((x) => x.sku), ...nationalListings.map((x) => x.sku)])
-    title = '每日库存与价格对账日志'
+    const allBoardSkus = new Set([...holidayListings.map((x) => x.sku), ...valueListings.map((x) => x.sku)])
+    title = '武汉店每日库存与价格对账日志'
     body = renderTodayPanel({
       data: todayData,
       filter: state.todayFilter,
@@ -599,8 +506,8 @@ function drawerHostHtml(shownCount: number): string {
 }
 
 function renderCatalogSection(shown: Listing[]): string {
-  const isWuhan = state.board === 'wuhan'
-  const boardName = isWuhan ? '武汉榜' : '全国榜'
+  const isHoliday = state.board === 'holiday'
+  const boardName = isHoliday ? '节假日大空间高配榜' : '日常保值硬通货榜'
   const totalInBoard = activeListings().length
   if (!shown.length) {
     return `
@@ -619,8 +526,8 @@ function renderCatalogSection(shown: Listing[]): string {
   return `
     <section class="podium-section">
       <div class="sec-head">
-        <h2>${isWuhan ? '武汉榜头号三甲 · 本地直提 Top 3' : '全国榜头号三甲 · 直营到汉 Top 3'}</h2>
-        <span>${isWuhan ? '武汉店现车免物流 × 新世代高配 SUV 主导' : '全国直营跨城横评 × 已计入到汉运费与上牌差'}</span>
+        <h2>${isHoliday ? '假日大空间高配榜 · 顾问头号三甲' : '日常保值硬通货榜 · 顾问头号三甲'}</h2>
+        <span>${isHoliday ? '武汉店现车 × 大空间高配 × 耐长期静置好修' : '武汉店现车 × 零故障三大件 × 二手高残值硬通货'}</span>
       </div>
       <div class="podium-lead">${cardInnerHtml(top1, true)}</div>
       <div class="podium-runners">${top23.map((x) => cardInnerHtml(x, false)).join('')}</div>
@@ -631,7 +538,7 @@ function renderCatalogSection(shown: Listing[]): string {
     <section class="catalog-section">
       <div class="sec-head">
         <h2>${boardName}严选阵容 · 第 4 – ${shown.length} 名</h2>
-        <span>点卡片看针对性验车清单与真实口碑</span>
+        <span>点击卡片查看针对性现场验车清单与真实口碑</span>
       </div>
       <div class="cards-grid">${rest.map((x) => cardInnerHtml(x, false)).join('')}</div>
     </section>`
@@ -649,10 +556,10 @@ function renderApp() {
       ${stickyBarHtml(shown)}
       <main id="catalog-main">${renderCatalogSection(shown)}</main>
       <footer class="site-footer">
-        <span>懂车帝官方直营双榜严选（武汉榜本地直提 / 全国榜含到汉物流费横评）+ 汽车之家实测参配</span>
+        <span>懂车帝汽车商城·武汉店（118608）本地现车双视角严选 + 汽车之家实测参配</span>
         <span class="footer-links">
-          <a href="/data/listings-ranked-wuhan.json" target="_blank" rel="noopener noreferrer">武汉榜 JSON</a>
-          <a href="/data/listings-ranked.json" target="_blank" rel="noopener noreferrer">全国榜 JSON</a>
+          <a href="/data/listings-ranked-holiday.json" target="_blank" rel="noopener noreferrer">假日大空间榜 JSON</a>
+          <a href="/data/listings-ranked-value.json" target="_blank" rel="noopener noreferrer">日常保值榜 JSON</a>
           <a href="/data/meta.json" target="_blank" rel="noopener noreferrer">Meta</a>
           <a href="/data/today-updates.json" target="_blank" rel="noopener noreferrer">今日变动 JSON</a>
         </span>
@@ -678,7 +585,7 @@ function toggleCompare(sku: string) {
 function bindEvents() {
   document.querySelectorAll<HTMLButtonElement>('[data-board]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = btn.dataset.board === 'national' ? 'national' : 'wuhan'
+      const next = btn.dataset.board === 'value' ? 'value' : 'holiday'
       setBoard(next)
     })
   })
@@ -724,18 +631,8 @@ function bindEvents() {
     state.priceMax = ''
     renderApp()
   })
-  document.getElementById('btn-clear-scope')?.addEventListener('click', () => {
-    state.shopScope = 'all'
-    renderApp()
-  })
-  document.getElementById('btn-clear-city')?.addEventListener('click', () => {
-    state.city = ''
-    renderApp()
-  })
   document.getElementById('btn-empty-reset')?.addEventListener('click', () => {
     state.preset = 'all'
-    state.shopScope = 'all'
-    state.city = ''
     state.q = ''
     state.priceMax = ''
     state.sort = 'recommend'
@@ -747,14 +644,13 @@ function bindEvents() {
     renderApp()
   })
 
-  // Filter Sheet bindings
-  const sheetBoardLbl = state.board === 'wuhan' ? '武汉榜' : '全国榜'
+  const sheetBoardLbl = state.board === 'holiday' ? '假日榜' : '保值榜'
   const sheetQ = document.getElementById('sheet-q') as HTMLInputElement | null
   sheetQ?.addEventListener('input', () => {
     state.q = sheetQ.value
     const applyBtn = document.getElementById('btn-sheet-apply')
     if (applyBtn) {
-      applyBtn.textContent = `查看 ${filteredListings().length} / ${activeListings().length} 台${sheetBoardLbl}`
+      applyBtn.textContent = `查看 ${filteredListings().length} / ${activeListings().length} 台（${sheetBoardLbl}）`
     }
   })
   const sheetPmax = document.getElementById('sheet-pmax') as HTMLInputElement | null
@@ -762,7 +658,7 @@ function bindEvents() {
     state.priceMax = sheetPmax.value
     const applyBtn = document.getElementById('btn-sheet-apply')
     if (applyBtn) {
-      applyBtn.textContent = `查看 ${filteredListings().length} / ${activeListings().length} 台${sheetBoardLbl}`
+      applyBtn.textContent = `查看 ${filteredListings().length} / ${activeListings().length} 台（${sheetBoardLbl}）`
     }
   })
   document.querySelectorAll<HTMLButtonElement>('[data-sheet-kw]').forEach((btn) => {
@@ -778,19 +674,6 @@ function bindEvents() {
       renderApp()
     })
   })
-  document.querySelectorAll<HTMLButtonElement>('[data-sheet-scope]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.shopScope = (btn.dataset.sheetScope as ShopScopeKey) || 'all'
-      renderApp()
-    })
-  })
-  document.querySelectorAll<HTMLButtonElement>('[data-sheet-city]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const c = btn.dataset.sheetCity ?? ''
-      state.city = state.city === c ? '' : c
-      renderApp()
-    })
-  })
   document.querySelectorAll<HTMLButtonElement>('[data-sheet-sort]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.sort = (btn.dataset.sheetSort as SortKey) || 'recommend'
@@ -799,8 +682,6 @@ function bindEvents() {
   })
   document.getElementById('btn-sheet-reset')?.addEventListener('click', () => {
     state.preset = 'all'
-    state.shopScope = 'all'
-    state.city = ''
     state.q = ''
     state.priceMax = ''
     state.sort = 'recommend'
@@ -913,7 +794,7 @@ async function pullToday(): Promise<TodayUpdates> {
 }
 
 function applyToday(next: TodayUpdates) {
-  todayData = reconcileToday(next, nationalListings, [])
+  todayData = reconcileToday(next, holidayListings, [])
   highlightSkus = new Set(todayData.highlights.map((item) => item.sku))
 }
 
@@ -938,28 +819,22 @@ async function boot() {
     await renderConfigPage(app)
     return
   }
-  app.innerHTML = `<div class="loading-screen">正在加载武汉榜 &amp; 全国榜 Top 30 严选展厅…</div>`
+  app.innerHTML = `<div class="loading-screen">正在加载武汉本店双视角严选展厅…</div>`
   try {
     const params = new URLSearchParams(location.search)
     state.board = boardFromSearch(location.search)
     const tabParam = params.get('tab')
     if (tabParam === 'today') state.drawerMode = 'today'
     const todayPromise = pullToday()
-    const [nationalRes, wuhanRes, metaRes] = await Promise.all([
-      fetch('/data/listings-ranked.json'),
-      fetch('/data/listings-ranked-wuhan.json'),
+    const [holRes, valRes, metaRes] = await Promise.all([
+      fetch('/data/listings-ranked-holiday.json').then((r) => (r.ok ? r : fetch('/data/listings-ranked.json'))),
+      fetch('/data/listings-ranked-value.json').then((r) => (r.ok ? r : fetch('/data/listings-ranked-wuhan.json'))),
       fetch('/data/meta.json'),
     ])
-    if (!nationalRes.ok) throw new Error(`listings-ranked.json HTTP ${nationalRes.status}`)
+    if (!holRes.ok) throw new Error(`listings-ranked-holiday.json HTTP ${holRes.status}`)
     if (!metaRes.ok) throw new Error(`meta.json HTTP ${metaRes.status}`)
-    nationalListings = (await nationalRes.json()).slice(0, 30)
-    if (wuhanRes.ok) {
-      wuhanListings = (await wuhanRes.json()).slice(0, 30)
-    } else {
-      wuhanListings = nationalListings
-        .filter(isLocalWuhan)
-        .map((item, idx) => ({ ...item, national_rank: item.rank, rank: idx + 1, board_scope: 'wuhan' }))
-    }
+    holidayListings = (await holRes.json()).slice(0, 30)
+    valueListings = valRes.ok ? (await valRes.json()).slice(0, 30) : holidayListings
     meta = await metaRes.json()
     applyToday(await todayPromise)
     renderApp()

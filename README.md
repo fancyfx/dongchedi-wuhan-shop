@@ -1,18 +1,27 @@
-# 懂车帝汽车商城·武汉店 二手车抓取
+# 懂车帝汽车商城·武汉店 本店现车双视角严选（V4.0）
 
-- 店铺：懂车帝汽车商城·武汉店（shop_id=118608）
-- 硬条件：价格 ≤6 万；里程 ≤10 万公里；车龄 ≤10 年（上牌年 ≥ 当年-10）
-- 另排除短续航纯电：续航 ≤300km 的纯电，或无法解析续航的微型/城市代步纯电（宏光 MINIEV、Lumin、熊猫、之光 EV、Air ev 等）；插混/增程与续航 >300 纯电保留。入库脚本见 `scripts/filters.py`（`is_short_range_bev` / `keep_listing`），命中则不入库。
-- 排序：综合总得分（配置 35% + 空间 25% + 油耗 20% + 价格 15% + SUV 5%），见 `scripts/rerank_composite.py`
-- 数据：`data/` 快照；`images/` 封面短图；看板 `dashboard/`
-- 今日更新：入库后 `python3 scripts/export_today_updates.py` 生成 `dashboard/public/data/today-updates.json`（重点推荐 = 新入库且全场排名 ≤ 10）。说明见 `docs/local-data-refresh.md`
-- 说明：H5 须微信 UA；页面「共 N 辆」可能含外店，入库以本店 sku 为准
+- **唯一门店范围**：仅限 **懂车帝汽车商城·武汉店（`shop_id=118608`）** 本地自营现车；**不再拉取任何异地门店/仓数据，不再对任何非武汉店车辆进行入库与排名**。
+- **准入硬条件**：武汉本店全款现金价 ≤ 6.0 万；实表里程 ≤ 10 万公里；车龄 ≤ 10 年；官方直营/自营车源；排除短续航微型纯电（≤300km）。
+- **双视角专业选车榜单（V4.0）**：
+  1. **榜单 A — `节假日长停 · 大空间高配省心榜`（`listings-ranked-holiday.json` / `listings-ranked.json`）**
+     - **适用场景**：平时停地库两三周不开、只在节假日或周末全家出游/跑高速；追求**大空间 + 尽量高配置 + 维修省心 + 耐低频静置**。
+     - **风控与权重**：一票否决纯电与全部插混（防久停亏电与绿牌保费倒贴）、三缸、干式双离合、手动挡、高零整比老豪车及小型/微型车；权重为 **大空间装载 28% + 耐静置好修三大件 28% + 智驾舒适高配 24% + 车况里程 12% + 全款折旧值 8%**（对市区油耗脱敏，严罚停产孤儿车与冷门品牌）。
+  2. **榜单 B — `日常通勤 · 保值省心硬通货榜`（`listings-ranked-value.json` / `listings-ranked-wuhan.json`）**
+     - **适用场景**：每日上下班高频通勤或家庭首台全能代步车；追求**三大件零故障 + 油耗经济 + 三年后高残值好出手**。
+     - **风控与权重**：否决纯电、老架构/高频插混、三缸、干式双离合、手动挡与老豪车（放行车况清白的准新 E-CVT 电混）；权重为 **三大件与二手保值率 35% + 车况里程 22% + 全款与油耗经济性 18% + 实用安全配置 15% + 均衡空间 10%**（取消反轿车偏见，轿/SUV 公平同权）。
 
-公开仓，供比价与晨检监控；看板 https://dongchedi-wuhan-top30.vercel.app 。
+## 常用命令
 
-## 评分（2026-11-02）
+```bash
+# 重新执行武汉本店过滤与双榜单重算（同步更新 data/ 与 dashboard/public/data/）
+python3 scripts/rerank_v2.py
 
-- 综合分：配置40% + 空间25% + 油耗15% + 价格15% + SUV5%
-- 配置分来自公开真实参配特征（非标题档位词）
-- 口碑含独立「缺点」专节（cons）
-- 排除短续航纯电（≤300km / 微型代步）
+# 每日增量拉取（严格锁定 shop_id=118608 武汉本店）
+python3 scripts/daily_ingest.py
+
+# 运行全套回归测试与构建前端看板
+python3 scripts/tests/test_ranking_v2.py
+python3 scripts/tests/test_daily_ingest.py
+python3 scripts/tests/test_export_today_updates.py
+cd dashboard && npm run build
+```

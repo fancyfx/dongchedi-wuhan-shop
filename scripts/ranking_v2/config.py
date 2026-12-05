@@ -1,18 +1,31 @@
-"""V3 score weights, anchors, energy prices, finance reserve."""
+"""V4 dual-angle Wuhan-only score weights, anchors, energy prices, and finance reserve."""
 from __future__ import annotations
 
-SCORE_VERSION = "v3.2.0"
+SCORE_VERSION = "v4.0.0"
 
-WEIGHTS = {
-    "config": 0.28,
-    "space": 0.20,
-    "powertrain": 0.20,
-    "condition": 0.18,
-    "value_price": 0.14,
+# Board A (Primary / Second-edition logic): 节假日长停 · 大空间高配省心榜
+WEIGHTS_HOLIDAY = {
+    "space": 0.28,
+    "powertrain": 0.28,
+    "config": 0.24,
+    "condition": 0.12,
+    "value_price": 0.08,
 }
 
-# V3.2 SUV-first modern cabin + realistic depreciation anchors
-# Cap discount bonus around ~3.2 fold so inflated-MSRP old models cannot game rankings.
+# Board B (Advisor Hard-Currency logic): 日常通勤 · 保值省心硬通货榜
+WEIGHTS_VALUE = {
+    "powertrain": 0.35,
+    "condition": 0.22,
+    "value_price": 0.18,
+    "config": 0.15,
+    "space": 0.10,
+}
+
+# Default export alias points to primary Holiday Tourer profile
+WEIGHTS = dict(WEIGHTS_HOLIDAY)
+
+BOARD_MODES = ("holiday", "value")
+
 VALUE_DISCOUNT_POINTS = [
     (0.32, 90),
     (0.38, 82),
@@ -219,8 +232,6 @@ SPACE_WEIGHTS = {
     "trunk": 0.15,
 }
 
-# Legacy list retained for scraper sanitization only. Ranking V3 does not
-# inherit approximate configuration; exact-trim V3 data is authoritative.
 ADVANCED_FEATURE_KEYS = (
     "aeb",
     "fcw",

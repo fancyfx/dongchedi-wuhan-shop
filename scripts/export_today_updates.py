@@ -324,6 +324,27 @@ def export_snapshot(
         summary = load_json(summary_path, {})
         if not isinstance(changelog, list):
             raise SystemExit(f"changelog 不是数组：{changelog_path}")
+        # Filter snapshot changelog to Wuhan shop (118608) SKUs when Wuhan catalog is present
+        wuhan_filtered_path = ROOT / "data" / "listings-filtered.json"
+        if wuhan_filtered_path.exists() and ranked_file.resolve().is_relative_to(ROOT.resolve()):
+            wuhan_skus = {str(x.get("sku") or "") for x in load_json(wuhan_filtered_path, []) if str(x.get("shop_id") or "") == "118608"}
+            for f in snapshot_dir.glob("list-118608-page-*.json*"):
+                try:
+                    import gzip as _gz
+                    raw_b = _gz.open(f, "rb").read() if f.name.endswith(".gz") else f.read_bytes()
+                    pg = json.loads(raw_b.decode("utf-8"))
+                    for c in (pg.get("data") or {}).get("card_list") or []:
+                        ev = ((c.get("product") or {}).get("event_info") or {})
+                        if str(ev.get("shop_id") or "") == "118608" and ev.get("sku_id"):
+                            wuhan_skus.add(str(ev["sku_id"]))
+                except Exception:
+                    pass
+            if wuhan_skus:
+                changelog = [
+                    r for r in changelog
+                    if str(r.get("sku") or "") in wuhan_skus
+                    and "not_wuhan_118608" not in str(r.get("reason") or "")
+                ]
         listings = load_json(ranked_file, [])
         if not isinstance(listings, list):
             raise SystemExit(f"排名文件不是数组：{ranked_file}")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Hard filters for Plan A direct-operated Dongchedi shop listings.
+"""Hard filters for Dongchedi Wuhan shop (shop_id=118608) local listings only.
 
-叠加规则：7城直营白名单、到汉可比总价≤6万（现金价+物流费+异地上牌差）、
-里程≤10万公里、车龄≤10年（上牌年≥当年-10）、直营或自营信号，以及排除短续航纯电。
+硬筛规则：仅限懂车帝汽车商城·武汉店（shop_id=118608，剔除一切异地仓/外地门店）、
+全款现金价≤6万、里程≤10万公里、车龄≤10年（上牌年≥当年-10）、直营或自营信号，以及排除短续航纯电。
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any, Iterable
 from shops import (
     ALLOWED_SHOP_IDS,
     BUYER_CITY,
-    PLAN_A_SHOP_IDS,
+    WUHAN_ONLY_SHOP_IDS,
     WUHAN_SHOP_ID,
     compute_landed_costs,
     compute_landed_price_wan,
@@ -25,7 +25,6 @@ MAX_MILEAGE_WAN = 10.0
 MAX_AGE_YEARS = 10
 SHANGHAI = timezone(timedelta(hours=8))
 
-# 列表 event_info.fuel_form。阶段 A 样本：1 汽油，4 纯电，6 插混（汉DM）。
 BEV_FUEL_FORMS = {"4", "bev", "ev", "纯电", "电动"}
 HYBRID_FUEL_FORMS = {"6", "phev", "reev", "hev", "插混", "增程", "混动"}
 
@@ -43,7 +42,6 @@ HYBRID_MARKERS = (
     "iDD",
 )
 
-# 微型/城市代步纯电车系（无法解析续航时也排除）
 MICRO_BEV_SERIES = (
     "宏光MINIEV",
     "宏光 MINIEV",
@@ -75,13 +73,11 @@ PURE_BEV_MARKERS = (
     "磷酸铁锂电池",
 )
 
-# 标题里带单位的续航；另抓「续航xxx」
 RANGE_PATTERNS = (
     re.compile(r"(\d{2,4})\s*(?:km|KM|Km|公里)", re.I),
     re.compile(r"续航\s*(\d{2,4})", re.I),
 )
 
-# 「海豹06DM」「唐DM」「宋Pro DM」等插混记号（避免被 EV/磷酸铁锂误伤）
 DM_POWERTRAIN_RE = re.compile(r"(?<![A-Za-z])DM(?![A-Za-z])", re.I)
 EV_TOKEN_RE = re.compile(r"(?<![A-Za-z])EV(?![A-Za-z])", re.I)
 
@@ -104,7 +100,6 @@ def _blob(item: dict[str, Any] | str) -> str:
 def is_hybrid_powertrain(text: str) -> bool:
     if any(m in text for m in HYBRID_MARKERS):
         return True
-    # 唐DM / 海豹06DM / 宋Pro DM 等（排除 MINIEV 无 DM）
     if DM_POWERTRAIN_RE.search(text):
         return True
     return False
@@ -121,7 +116,6 @@ def _fuel_form(item: dict[str, Any] | str) -> str:
 
 
 def is_pure_bev(item: dict[str, Any] | str) -> bool:
-    """动力为纯电：含纯电/EV/磷酸铁锂、fuel_form=4，或标题带「310km」这类续航款，且非插混/增程。"""
     text = _blob(item)
     fuel = _fuel_form(item)
     if fuel in HYBRID_FUEL_FORMS or is_hybrid_powertrain(text):
@@ -134,7 +128,6 @@ def is_pure_bev(item: dict[str, Any] | str) -> bool:
         return True
     if EV_TOKEN_RE.search(text):
         return True
-    # 懂车帝纯电车款常写成「310km 梦想版」，标题里不一定有「纯电」。插混的 55KM 已在上面排除。
     if re.search(r"(?<![A-Za-z0-9])(\d{2,4})\s*km\b", text, re.I):
         return True
     return False
@@ -150,14 +143,10 @@ def parse_bev_range_km(item: dict[str, Any] | str) -> int | None:
                     found.append(int(g))
     if not found:
         return None
-    # 插混纯电续航常见 55/71/80/120，不应当作 BEV 整车续航；
-    # 本函数仅在 is_pure_bev 为真时使用，故取标题中出现的续航值（通常唯一）。
-    # 若多个，取最大（如同时写 200km/CLTC）。
     return max(found)
 
 
 def short_range_bev_reason(item: dict[str, Any] | str) -> str | None:
-    """若应排除短续航纯电，返回原因；否则 None。"""
     if not is_pure_bev(item):
         return None
     text = _blob(item)
@@ -171,7 +160,6 @@ def short_range_bev_reason(item: dict[str, Any] | str) -> str | None:
 
 def is_short_range_bev(item: dict[str, Any] | str) -> bool:
     return short_range_bev_reason(item) is not None
-
 
 
 def badge_blob(item: dict[str, Any] | str) -> str:
@@ -196,7 +184,6 @@ def _badge_is_zhiying(badge: Any) -> bool:
 
 
 def is_self_trade(item: dict[str, Any] | str) -> bool:
-    """列表自营信号。is_self_trade_car 与 source_type_name 二者有一即可，缺字段不误杀。"""
     if not isinstance(item, dict):
         return str(item or "").strip().startswith("自营")
     if _truthy(item.get("is_self_trade_car")):
@@ -205,11 +192,6 @@ def is_self_trade(item: dict[str, Any] | str) -> bool:
 
 
 def is_zhiying(item: dict[str, Any] | str) -> bool:
-    """直营，或与直营等价的自营信号。
-
-    接受历史角标「直营」、is_self_trade_car 为真、source_type_name 以「自营」开头。
-    标题或营销文案里出现「直营」不算，避免详情文案误收。
-    """
     if not isinstance(item, dict):
         text = str(item or "").strip()
         return text.startswith("自营") or text == "直营" or (
@@ -228,7 +210,6 @@ def non_zhiying_reason(item: dict[str, Any] | str) -> str | None:
     return "not_zhiying_or_self_trade"
 
 
-
 def _as_float(value: Any) -> float | None:
     if value is None or value == "":
         return None
@@ -239,7 +220,6 @@ def _as_float(value: Any) -> float | None:
 
 
 def listing_price_wan(item: dict[str, Any]) -> float | None:
-    """硬筛价：有详情现金价时只用现金价，避免列表券后价放行。"""
     if item.get("cash_price_wan") not in (None, ""):
         return _as_float(item.get("cash_price_wan"))
     return _as_float(item.get("price"))
@@ -269,6 +249,8 @@ def plate_year_of(item: dict[str, Any], today: date | None = None) -> int | None
 
 
 def landed_extra_yuan_of(item: dict[str, Any]) -> int:
+    if str(item.get("shop_id") or "").strip() == WUHAN_SHOP_ID:
+        return 0
     raw = item.get("landed_extra_yuan")
     if raw not in (None, "") and not isinstance(raw, bool):
         try:
@@ -285,7 +267,6 @@ def landed_extra_yuan_of(item: dict[str, Any]) -> int:
 
 
 def landed_price_wan_of(item: dict[str, Any]) -> float | None:
-    """硬筛/可比预算价：裸车现金价 + 物流费 + 异地上牌差额。"""
     base = listing_price_wan(item)
     if base is None or base <= 0:
         return None
@@ -293,12 +274,18 @@ def landed_price_wan_of(item: dict[str, Any]) -> float | None:
 
 
 def shop_reason(item: dict[str, Any], allowed_shop_ids: Iterable[str] | None = None) -> str | None:
+    """Strictly admit Wuhan store (shop_id=118608) local vehicles only."""
     shop = str(item.get("shop_id") or "").strip()
     if not shop:
         return "missing_shop_id"
     allowed = frozenset(str(s).strip() for s in allowed_shop_ids) if allowed_shop_ids else ALLOWED_SHOP_IDS
     if shop not in allowed:
-        return f"shop_id_{shop}_not_allowed"
+        return f"shop_id_{shop}_not_wuhan_118608"
+    if item.get("is_local_wuhan") is False:
+        return f"non_wuhan_local_flag_{shop}"
+    city = str(item.get("city") or "").strip()
+    if city and city != BUYER_CITY:
+        return f"city_{city}_not_wuhan"
     return None
 
 
@@ -328,14 +315,13 @@ def age_reason(item: dict[str, Any], today: date | None = None) -> str | None:
     year = plate_year_of(item, today)
     if year is None:
         return "missing_plate_year"
-    # 上牌年 >= 当年-10。车龄按整年，不精确到日。
     if year < today.year - MAX_AGE_YEARS:
         return f"plate_year_{year}_older_than_{MAX_AGE_YEARS}y"
     return None
 
 
 def admission_reason(item: dict[str, Any], today: date | None = None) -> str | None:
-    """全部硬筛。命中则不入库。"""
+    """全部硬筛。非武汉本店车源一律不入库、不参与排名。"""
     return (
         shop_reason(item)
         or non_zhiying_reason(item)
@@ -347,9 +333,7 @@ def admission_reason(item: dict[str, Any], today: date | None = None) -> str | N
 
 
 def keep_listing(item: dict[str, Any], today: date | None = None) -> bool:
-    """入库硬筛：本店、现金价、里程、车龄、直营/自营、短续航纯电。"""
     return admission_reason(item, today=today) is None
-
 
 
 def filter_listings(
@@ -369,6 +353,7 @@ def filter_listings(
                     "series": item.get("series"),
                     "badges": item.get("badges"),
                     "shop_id": item.get("shop_id"),
+                    "city": item.get("city"),
                     "reason": reason,
                     "parsed_range_km": parse_bev_range_km(item),
                 }
@@ -378,40 +363,24 @@ def filter_listings(
     return kept, excluded
 
 
-
 FILTER_META = {
     "shop_id": WUHAN_SHOP_ID,
-    "shop_ids": list(PLAN_A_SHOP_IDS),
-    "shop_scope": "plan_a_7_direct_shops",
+    "shop_ids": list(WUHAN_ONLY_SHOP_IDS),
+    "shop_scope": "wuhan_local_only",
     "buyer_city": BUYER_CITY,
     "price_max_wan": MAX_PRICE_WAN,
-    "budget_basis": "到汉可比总价（全款现金价 + 到汉官方物流费 + 异地上牌服务费差额）≤ 6.0 万",
+    "budget_basis": "武汉店本地全款现金价 ≤ 6.0 万（仅限武汉本店现车，免异地物流费）",
     "mileage_max_wan": MAX_MILEAGE_WAN,
     "age_max_years": MAX_AGE_YEARS,
     "require_zhiying": True,
     "require_zhiying_desc": (
-        "直营白名单门店 + 直营角标/is_self_trade_car/source_type_name 自营信号；"
-        "排除一切加盟专营店与第三方车源。"
+        "仅限懂车帝汽车商城·武汉店（shop_id=118608）本地自营车源；"
+        "排除一切异地门店/仓及第三方加盟车源。"
     ),
     "exclude_short_range_bev": True,
     "max_bev_range_km": MAX_BEV_RANGE_KM,
     "exclude_short_range_bev_desc": (
         f"排除续航≤{MAX_BEV_RANGE_KM}km 的纯电，以及无法解析续航的微型/城市代步纯电"
-        "（宏光MINIEV/Lumin/熊猫/之光EV/Air ev 等）；插混/增程与续航>300 纯电保留"
+        "（宏光MINIEV/Lumin/熊猫/之光EV/Air ev 等）"
     ),
 }
-
-
-
-if __name__ == "__main__":
-    import json
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[1]
-    path = root / "data" / "listings-ranked.json"
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
-    kept, excluded = filter_listings(data)
-    print(f"in={len(data)} kept={len(kept)} excluded={len(excluded)}")
-    for e in excluded:
-        print(f" - {e['reason']:40} | {e['price']} | {e['title']}")
