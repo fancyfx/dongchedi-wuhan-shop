@@ -1,13 +1,13 @@
 {
   "schema_version": "autohome-live-config-tree-1",
   "source": "car.autohome.com.cn/config/spec",
-  "generated_at": "2026-12-05T14:06:23+00:00",
+  "generated_at": "2026-12-06T09:53:54+08:00",
   "legend": {
     "standard": "●",
     "optional": "○",
     "absent": "-"
   },
-  "spec_count": 646,
+  "spec_count": 649,
   "specs": {
     "15692": {
       "title": "朗逸 2013款 改款经典 1.6L 自动风尚版",
@@ -1640,6 +1640,13 @@
       "item_count": 169,
       "file": "35456.json"
     },
+    "35465": {
+      "title": "魏牌 VV6 2018款 2.0T 两驱超豪型 国V",
+      "url": "https://car.autohome.com.cn/config/spec/35465.html",
+      "section_count": 21,
+      "item_count": 171,
+      "file": "35465.json"
+    },
     "35476": {
       "title": "奇骏 2019款 2.0L CVT舒适版 2WD",
       "url": "https://car.autohome.com.cn/config/spec/35476.html",
@@ -2396,6 +2403,13 @@
       "item_count": 163,
       "file": "41838.json"
     },
+    "41904": {
+      "title": "宝马X1 2020款 sDrive20Li 尊享型",
+      "url": "https://car.autohome.com.cn/config/spec/41904.html",
+      "section_count": 22,
+      "item_count": 175,
+      "file": "41904.json"
+    },
     "42062": {
       "title": "荣威i5 2020款 1.5L 自动4G互联领豪旗舰版",
       "url": "https://car.autohome.com.cn/config/spec/42062.html",
@@ -2934,6 +2948,13 @@
       "section_count": 21,
       "item_count": 178,
       "file": "47473.json"
+    },
+    "47547": {
+      "title": "东风风神AX7 2021款 PRO 1.6T 自动智驾版",
+      "url": "https://car.autohome.com.cn/config/spec/47547.html",
+      "section_count": 21,
+      "item_count": 167,
+      "file": "47547.json"
     },
     "47734": {
       "title": "凌渡 2021款 230TSI DSG风尚版",
