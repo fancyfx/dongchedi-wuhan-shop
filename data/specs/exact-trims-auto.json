@@ -5391,14 +5391,14 @@
         "optional_or_uncertain_features": []
       },
       "data_quality": {
-        "core_confidence": 0.922,
+        "core_confidence": 0.99,
         "feature_confidence": "high",
         "verified_non_null_feature_leaf_count": 46,
         "scoring_rule": "Only exact-trim standard features may score. null/optional features score 0.",
         "known_issues": [],
         "identity_source": "autohome_exact_trim",
         "series_match": 1.0,
-        "trim_match": 0.85,
+        "trim_match": 1.0,
         "source_snapshot": "live"
       },
       "sources": [
