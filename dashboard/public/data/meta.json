@@ -46,7 +46,7 @@
   "sort_preference": "v4_0_wuhan_only_dual_angle_boards",
   "notes": "算法版本 v4.0.0（仅限武汉本店现车 · 双视角严选榜单）。武汉本店在库 188 台（在售 186 / 锁单隐藏 2 / 参配待补 5），已彻底剔除异地门店车源。【节假日大空间高配榜】合格 103 台，展示 Top 30；【日常保值硬通货榜】合格 121 台，展示 Top 30。",
   "sort_method": "ranking_v4_holiday_tourer_and_daily_hard_currency",
-  "ranked_at": "2026-12-07T09:51:17+08:00",
+  "ranked_at": "2026-12-08T09:49:50+08:00",
   "ranked_count": 30,
   "sort_weights": {
     "space": 0.28,
@@ -206,15 +206,15 @@
   "configuration_refresh_mode": "local_only",
   "configuration_refresh_command": "python3 scripts/local_refresh.py",
   "legacy_configuration_compatible": false,
-  "library_scored_count": 99,
+  "library_scored_count": 98,
   "below_display_count": 146,
   "display_limit": 30,
-  "display_score_floor": 74.3,
-  "ingest_score_threshold": 74.4,
-  "ingest_at": "2026-12-07T09:51:17+08:00",
+  "display_score_floor": 74.6,
+  "ingest_score_threshold": 74.3,
+  "ingest_at": "2026-12-08T09:49:50+08:00",
   "on_sale_count": 178,
   "reserved_count": 2,
-  "vetoed_count": 75,
+  "vetoed_count": 76,
   "veto_breakdown": {
     "ev_phev": 17,
     "bev": 12,
@@ -249,11 +249,11 @@
       "inventory_count": 180,
       "on_sale_count": 178,
       "reserved_count": 2,
-      "vetoed_count": 75,
-      "eligible_count": 99,
+      "vetoed_count": 76,
+      "eligible_count": 98,
       "ranked_count": 30,
       "display_limit": 30,
-      "display_score_floor": 74.3
+      "display_score_floor": 74.6
     },
     "value": {
       "key": "value",
@@ -267,12 +267,12 @@
       "eligible_count": 116,
       "ranked_count": 30,
       "display_limit": 30,
-      "display_score_floor": 78.0
+      "display_score_floor": 78.7
     }
   },
   "wuhan_ranked_count": 30,
   "wuhan_eligible_count": 116,
-  "wuhan_display_score_floor": 78.0,
+  "wuhan_display_score_floor": 78.7,
   "sort_weights_value": {
     "powertrain": 0.35,
     "condition": 0.22,
@@ -283,5 +283,5 @@
   "excluded_non_wuhan_count": 368,
   "value_ranked_count": 30,
   "value_eligible_count": 116,
-  "value_display_score_floor": 78.0
+  "value_display_score_floor": 78.7
 }
