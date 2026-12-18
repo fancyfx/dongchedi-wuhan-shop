@@ -168,7 +168,8 @@
     "year": "2020年/8.90万公里",
     "city": "武汉",
     "tags": [
-      "0.5万首付"
+      "0.5万首付",
+      "直降2800元"
     ],
     "badges": [
       "直营"
@@ -177,20 +178,20 @@
     "source_type": "2",
     "source_type_name": "自营-个人",
     "fuel_form": "1",
-    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ad9a10413db2444197d5a7421e0c2af6~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1797558396&x-signature=J%2By7wRGiaUmuDDfxUqCnvfsBOq4%3D&psm=motor.sh.pack",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/ad9a10413db2444197d5a7421e0c2af6~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1798767833&x-signature=ipqWcPi93Uu4pmM1BIIp3wnejmA%3D&psm=motor.sh.pack",
     "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=357230340&shop_id=118608",
-    "list_price_wan": 5.36,
+    "list_price_wan": 5.28,
     "first_registration_time": "1593273600",
     "price_type": "现金价",
     "prefix": "现金价",
-    "cash_price_fen": 5560000,
-    "cash_price_str": "5.56",
-    "cash_price_wan": 5.56,
-    "price": 5.56,
+    "cash_price_fen": 5280000,
+    "cash_price_str": "5.28",
+    "cash_price_wan": 5.28,
+    "price": 5.28,
     "detail_shop_id": "118608",
     "sale_status": "on_sale",
     "product_status": 1,
-    "status_modify_time": "1795926477",
+    "status_modify_time": "1797413064",
     "specs": {
       "features": {},
       "specs_found": false,
@@ -217,8 +218,8 @@
         "详细配置数据不足"
       ]
     },
-    "display_price_wan": 5.56,
-    "effective_price_wan": 5.56,
+    "display_price_wan": 5.28,
+    "effective_price_wan": 5.28,
     "price_confidence": 0.95,
     "needs_cash_quote": false,
     "price_basis": "cash",
@@ -267,8 +268,8 @@
       "config_norm": null,
       "config_proxy": null,
       "is_suv": false,
-      "price": 5.56,
-      "effective_price_wan": 5.56,
+      "price": 5.28,
+      "effective_price_wan": 5.28,
       "condition_gate": "DATA_ISSUE",
       "note": "详细配置数据不足，不参与评分"
     },
@@ -282,7 +283,7 @@
     "plate_fee_diff_yuan": 0,
     "landed_extra_yuan": 0,
     "landed_extra_wan": 0.0,
-    "landed_price_wan": 5.56,
+    "landed_price_wan": 5.28,
     "wuhan_library_rank": null,
     "wuhan_display": false,
     "wuhan_rank": null,
@@ -299,8 +300,8 @@
       "config_norm": null,
       "config_proxy": null,
       "is_suv": false,
-      "price": 5.56,
-      "effective_price_wan": 5.56,
+      "price": 5.28,
+      "effective_price_wan": 5.28,
       "condition_gate": "DATA_ISSUE",
       "note": "详细配置数据不足，不参与评分"
     },
