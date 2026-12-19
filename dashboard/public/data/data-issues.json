@@ -465,5 +465,160 @@
     "value_display": false,
     "value_rank": null,
     "wuhan_library_rank": null
+  },
+  {
+    "sku": "300119631",
+    "title": "哈弗神兽 2021款 1.5T 智享版",
+    "shop_id": "118608",
+    "shop_name": "懂车帝汽车商城•武汉店",
+    "shop_short_name": "武汉店",
+    "series": "哈弗神兽",
+    "brand": "哈弗",
+    "mileage_wan": 5.15,
+    "model_year": 2021,
+    "plate_year": 2022,
+    "year": "2022年/5.15万公里",
+    "city": "武汉",
+    "tags": [
+      "0.5万首付"
+    ],
+    "badges": [
+      "直营"
+    ],
+    "is_self_trade_car": true,
+    "source_type": "2",
+    "source_type_name": "自营-个人",
+    "fuel_form": "1",
+    "cover": "https://p3-dcd-sign.byteimg.com/tos-cn-i-f042mdwyw7/6440c32e1cb74e33a1c170e86aa1589a~tplv-f042mdwyw7-auto-webp:480:0.jpg?rk3s=4892dee6&x-expires=1798854264&x-signature=2qTylUExhfPB%2Fw0ovpifyjRhdQI%3D&psm=motor.sh.pack",
+    "detail_url": "https://m.dcdapp.com/motor/feoffline/usedcar_detail/detail.html?sku_id=300119631&shop_id=118608",
+    "list_price_wan": 4.99,
+    "first_registration_time": "1644508800",
+    "price_type": "现金价",
+    "prefix": "现金价",
+    "cash_price_fen": 4990000,
+    "cash_price_str": "4.99",
+    "cash_price_wan": 4.99,
+    "price": 4.99,
+    "detail_shop_id": "118608",
+    "sale_status": "on_sale",
+    "product_status": 1,
+    "status_modify_time": "1797576332",
+    "is_local_wuhan": true,
+    "logistics_fee_yuan": 0,
+    "logistics_fee_source": "local_wuhan",
+    "plate_service_fee_yuan": 500,
+    "plate_fee_diff_yuan": 0,
+    "landed_extra_yuan": 0,
+    "landed_extra_wan": 0.0,
+    "delivery_eta": "送达时间咨询顾问",
+    "landed_price_wan": 4.99,
+    "specs": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "detailed_config": {
+      "features": {},
+      "specs_found": false,
+      "specs_approx": false,
+      "verified": false,
+      "configuration_source": "unverified_v3",
+      "configuration_unverified": true,
+      "feature_confidence": 0.0,
+      "match_level": "unverified_config",
+      "verification_issues": [
+        "详细配置数据不足"
+      ]
+    },
+    "display_price_wan": 4.99,
+    "effective_price_wan": 4.99,
+    "price_confidence": 0.95,
+    "needs_cash_quote": false,
+    "price_basis": "cash",
+    "manufacturer": "长城汽车",
+    "manufacturer_inferred": false,
+    "owner_reviews": {
+      "summary": "",
+      "sources": [],
+      "found": false
+    },
+    "score_eligible": false,
+    "data_issues": [
+      {
+        "code": "detailed_config_insufficient",
+        "message": "详细配置数据不足",
+        "severity": "blocking",
+        "field": "specs"
+      },
+      {
+        "code": "space_data_insufficient",
+        "message": "空间数据不足：缺少 length_mm",
+        "severity": "blocking",
+        "field": "length_mm"
+      }
+    ],
+    "config_coverage": 0.0,
+    "energy_confidence": 0.0,
+    "score_version": "v4.0.0",
+    "score_v1": null,
+    "total_score": null,
+    "value_total_score": null,
+    "rank": null,
+    "condition_gate": "DATA_ISSUE",
+    "recommendation_gate": "DATA_ISSUE",
+    "value_recommendation_gate": "DATA_ISSUE",
+    "veto_reasons": [],
+    "value_veto_reasons": [],
+    "v3_profile": null,
+    "value_profile": null,
+    "evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
+    "value_evaluation": "详细配置数据不足；空间数据不足：缺少 length_mm，不参与评分。",
+    "score_reasons": [],
+    "score_warnings": [
+      "详细配置数据不足",
+      "空间数据不足：缺少 length_mm"
+    ],
+    "sort_scores": {
+      "score_version": "v4.0.0",
+      "total_score": null,
+      "config_score": null,
+      "config_norm": null,
+      "config_proxy": null,
+      "is_suv": false,
+      "price": 4.99,
+      "effective_price_wan": 4.99,
+      "condition_gate": "DATA_ISSUE",
+      "note": "详细配置数据不足，不参与评分"
+    },
+    "value_sort_scores": {
+      "score_version": "v4.0.0",
+      "total_score": null,
+      "config_score": null,
+      "config_norm": null,
+      "config_proxy": null,
+      "is_suv": false,
+      "price": 4.99,
+      "effective_price_wan": 4.99,
+      "condition_gate": "DATA_ISSUE",
+      "note": "详细配置数据不足，不参与评分"
+    },
+    "ingest_status": "added",
+    "value_library_rank": null,
+    "value_display": false,
+    "value_rank": null,
+    "wuhan_library_rank": null,
+    "wuhan_display": false,
+    "wuhan_rank": null,
+    "display": false,
+    "holiday_display": false,
+    "holiday_rank": null
   }
 ]
