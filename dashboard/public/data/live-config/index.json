@@ -1,13 +1,13 @@
 {
   "schema_version": "autohome-live-config-tree-1",
   "source": "car.autohome.com.cn/config/spec",
-  "generated_at": "2026-12-19T09:46:20+08:00",
+  "generated_at": "2026-12-20T09:45:51+08:00",
   "legend": {
     "standard": "●",
     "optional": "○",
     "absent": "-"
   },
-  "spec_count": 658,
+  "spec_count": 661,
   "specs": {
     "15692": {
       "title": "朗逸 2013款 改款经典 1.6L 自动风尚版",
@@ -2466,6 +2466,13 @@
       "item_count": 162,
       "file": "42327.json"
     },
+    "42418": {
+      "title": "奥迪A3 2020款 Sportback 35 TFSI 时尚型 国VI",
+      "url": "https://car.autohome.com.cn/config/spec/42418.html",
+      "section_count": 22,
+      "item_count": 168,
+      "file": "42418.json"
+    },
     "42518": {
       "title": "吉利ICON 2020款 1.5TD i9 BSG",
       "url": "https://car.autohome.com.cn/config/spec/42518.html",
@@ -3530,6 +3537,13 @@
       "item_count": 188,
       "file": "52058.json"
     },
+    "52148": {
+      "title": "领克03 2022款 2.0TD DCT劲Pro",
+      "url": "https://car.autohome.com.cn/config/spec/52148.html",
+      "section_count": 21,
+      "item_count": 188,
+      "file": "52148.json"
+    },
     "52301": {
       "title": "长安UNI-T 2022款 1.5T 旗舰型",
       "url": "https://car.autohome.com.cn/config/spec/52301.html",
@@ -4454,6 +4468,13 @@
       "item_count": 185,
       "file": "68130.json"
     },
+    "68423": {
+      "title": "吉利ICON 2025款 玲珑 1.5TD 如意版",
+      "url": "https://car.autohome.com.cn/config/spec/68423.html",
+      "section_count": 21,
+      "item_count": 189,
+      "file": "68423.json"
+    },
     "68428": {
       "title": "帝豪 2025款 第4代 1.5L CVT龙腾版",
       "url": "https://car.autohome.com.cn/config/spec/68428.html",
@@ -4642,12 +4663,11 @@
     "357582444": 53361,
     "357334203": 33403,
     "357628632": 32834,
-    "357241529": 50255,
     "357275248": 31446,
+    "357241529": 50255,
     "357588788": 53291,
     "357799194": 38311,
     "357204949": 54954,
-    "357463780": 46712,
     "357642830": 55338,
     "357515895": 52533,
     "357295564": 29830,
@@ -4728,7 +4748,6 @@
     "357688682": 44134,
     "357679546": 32400,
     "357799185": 32294,
-    "357798785": 35465,
     "357808473": 32503,
     "357808595": 66734,
     "357799188": 27180,
@@ -4745,6 +4764,10 @@
     "357211013": 31105,
     "357097175": 74339,
     "300114131": 46283,
-    "357178943": 54766
+    "357178943": 54766,
+    "357330990": 51426,
+    "357140248": 56459,
+    "357168539": 66519,
+    "357211014": 66743
   }
 }
