@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0-exact-trim",
-  "generated_at": "2026-12-22",
+  "generated_at": "2026-12-25",
   "configuration_policy": "new-full-config-only; AutoHome exact-trim parameters only; legacy shards/approximate config forbidden",
   "trim_files": [
     "specs/exact-trims-auto.json"
@@ -659,6 +659,7 @@
     "357601281": "trim_ah_875b735acaca",
     "357602790": "trim_ah_c5acc3b75818",
     "357603154": "trim_ah_2e774a9aa171",
+    "357603955": "trim_ah_71836bcc2947",
     "357603995": "trim_ah_20426b647075",
     "357604704": "trim_ah_e86ae3781955",
     "357605520": "trim_ah_45152abc591f",
