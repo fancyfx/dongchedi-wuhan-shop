@@ -81,9 +81,10 @@ export function preferencePanel(data: Results | undefined, today: TodayUpdates, 
       ${pending.length ? `<details class="pref-pending"><summary>${esc(pendingLabel)}（${esc(pending[0].reasons[0])}${pending.length > 1 ? '等' : ''}）</summary>
         ${pending.map(m => rowHtml(m, today, stamp)).join('')}</details>` : ''}
       <details class="pref-rules"><summary>筛选标准</summary>
-        <p>重点看 2021 款第三代 H6 自动 Max 和瑞虎 8 PLUS 290TGDI 豪享、豪耀。另看 2020–2021 款 CS75 PLUS 2.0T 旗舰、2022 款博越 X 智尊与智领，备选车价 ≤ 5.3 万且达标才展示。</p>
+        <p>重点看 2021 款第三代 H6 自动 Max 和瑞虎 8 PLUS 290TGDI 豪享、豪耀。</p>
+        <p>备选仅在达标时展示。2021 款大狗 1.5T 两驱边牧版、边牧旺财版 ≤ 5.1 万。2020–2021 款 CS75 PLUS 2.0T 旗舰、2022 款博越 X 智尊与智领 ≤ 5.3 万。</p>
         <p>目标价按全款车价，含平台费用 ≤ 6 万。仅武汉店自营可订现车，须通过 V5 核验，骨架、动力、底盘各 ≥ 90 分，无可疑进水、漏油或重要改装等风险。核实标配气帘、ESP、主动刹车、ACC 和 360° 影像。</p>
-        <p>检查全部入库车辆，不受下方筛选或排名影响。价格和可订状态以入库时为准，约看前请核实原车和理赔记录。</p>
+        <p>检查全部入库车辆，不受下方筛选或排名影响。价格和可订状态以入库时为准，约看前请核实原车和理赔记录。<a href="/data/index.html#dagou" target="_blank" rel="noopener noreferrer"><u>大狗入选依据 ↗</u></a></p>
       </details>
     </div>
   </section>`

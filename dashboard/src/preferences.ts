@@ -8,6 +8,9 @@ const targets = [
   { pattern: /^哈弗H62021款第三代2\.0T自动四驱MAX版?$/, ids: [49471], limit: 53000 },
   { pattern: /^(?:奇瑞)?瑞虎8PLUS2021款290TGDIDCT豪享版(?:[56]座)?$/, ids: [47693, 51712], limit: 53000 },
   { pattern: /^(?:奇瑞)?瑞虎8PLUS2021款290TGDIDCT豪耀版(?:[56]座)?$/, ids: [47431, 51713], limit: 53000 },
+  // The store uses both brand names and often omits DCT. The two trims have distinct spec IDs.
+  { pattern: /^(?:哈弗|长城)大狗2021款1\.5T(?:DCT|自动)?两驱边牧版$/, ids: [47476], limit: 51000, alternative: true },
+  { pattern: /^(?:哈弗|长城)大狗2021款1\.5T(?:DCT|自动)?两驱边牧[-—·]?旺财版$/, ids: [49336], limit: 51000, alternative: true },
   { pattern: /^长安CS75PLUS2020款2\.0T自动旗舰型$/, ids: [38163], limit: 53000, alternative: true },
   { pattern: /^长安CS75PLUS2021款2\.0T自动旗舰型$/, ids: [47187], limit: 53000, alternative: true },
   { pattern: /^(?:吉利)?(?:博越2022款博越X|博越X2022款)1\.8TDDCT智尊型$/, ids: [53092], limit: 53000, alternative: true },
@@ -61,7 +64,7 @@ export function checkPreference(car: Listing): Preference | null {
     const n = scores?.[k]
     return typeof n === 'number' && n >= 90 && n <= 100
   })) reasons.push('检测分项未达标')
-  const risk = e?.defects?.find(d => /水渍|积水|泥沙|漏水|漏油|渗油|异常磨损|功能异常|(?:方向盘|排气管|发动机|制动|安全带|悬挂|线束).*改装/.test(d))
+  const risk = e?.defects?.find(d => /水渍|积水|泥沙|漏水|漏油|渗油|异常磨损|功能异常|(?:翼子板骨架|水箱框架).*(?:变形|切割|焊接)|(?:方向盘|排气管|发动机|制动|安全带|悬挂|线束).*改装/.test(d))
   if (risk) reasons.push(risk)
   if (car.veto_reasons?.length || car.recommendation_gate !== 'PASS' || car.condition_gate !== 'PASS' ||
       !car.plate_date || car.mileage_wan == null || car.mileage_wan < 0 || car.mileage_wan > 10) {

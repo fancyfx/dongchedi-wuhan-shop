@@ -72,3 +72,25 @@ test('Tiggo trim with no verified seat count stays pending', () => {
   const x = { ...car(), title: '瑞虎8 PLUS 2021款 290TGDI DCT豪享版', specs: {} }
   assert.deepEqual(checkPreference(x).reasons, ['座位数及标配待核'])
 })
+
+test('only verified 2021 1.5T front-drive Border Collie trims qualify as alternatives', () => {
+  for (const [title, id, grade] of [
+    ['长城大狗 2021款 1.5T 两驱 边牧-旺财版', 49336, '边牧-旺财版'],
+    ['哈弗大狗 2021款 1.5T DCT两驱边牧版', 47476, '边牧版'],
+  ]) {
+    const x = car()
+    x.title = title
+    x.specs.catalog_title = '长城大狗 2021款 1.5T DCT两驱' + grade
+    x.specs.live_spec_id = id
+    assert.equal(checkPreference(x).alternative, true)
+    assert.equal(checkPreference(x).limit, 51000)
+    for (const defect of ['水箱框架变形（非拆卸）', '右前翼子板骨架变形']) {
+      assert.equal(checkPreference({ ...x, evidence: { ...x.evidence, defects: [defect] } }), null)
+    }
+    assert.equal(checkPreference({ ...x, title: title.replace('两驱', '四驱') }), null)
+    assert.equal(checkPreference({ ...x, title: title.replace('边牧', '拉布拉多') }), null)
+    x.cash_price_wan = 5.11
+    x.evidence.cash_yuan = 51100
+    assert.equal(checkPreference(x), null)
+  }
+})
