@@ -1,4 +1,5 @@
 import './style.css'
+import { loadPreferences, preferencePanel } from './preference-panel'
 import { isConfigRoute, renderConfigPage } from './config-page'
 import {
   coverImgHtml,
@@ -28,6 +29,7 @@ import type { Listing, Meta, PresetKey, SortKey } from './types'
 const app = document.querySelector<HTMLDivElement>('#app')!
 
 let listings: Listing[] = []
+let preferences: Awaited<ReturnType<typeof loadPreferences>> | undefined
 let meta: Meta | null = null
 let todayData: TodayUpdates = missingToday('尚未加载')
 let highlightSkus = new Set<string>()
@@ -484,6 +486,7 @@ function renderApp() {
     <div class="page-shell">
       ${mastheadHtml()}
       ${todayModeFromSearch(location.search) === 'fixture' ? fixtureBannerHtml() : ''}
+      <div id="preference-reminder">${preferencePanel(preferences, todayData, meta?.ingest_at ?? meta?.ranked_at ?? '')}</div>
       ${stickyBarHtml(shown)}
       <main id="catalog-main">${renderCatalogSection(shown)}</main>
       ${reviewListings.length ? `<details class="review-list">
@@ -753,6 +756,12 @@ async function boot() {
     const tabParam = params.get('tab')
     if (tabParam === 'today') state.drawerMode = 'today'
     const todayPromise = pullToday()
+    // This request covers the entire inventory. It must never block the Top 30.
+    loadPreferences().then(result => {
+      preferences = result
+      const host = document.getElementById('preference-reminder')
+      if (host) host.innerHTML = preferencePanel(result, todayData, meta?.ingest_at ?? meta?.ranked_at ?? '')
+    })
     const [holRes, metaRes, reviews] = await Promise.all([
       fetch('/data/listings-ranked.json'),
       fetch('/data/meta.json'),

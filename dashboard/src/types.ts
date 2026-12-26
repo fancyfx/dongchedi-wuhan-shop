@@ -43,6 +43,7 @@ export type OwnerReviews = {
 }
 
 export type Specs = {
+  catalog_title?: string
   specs_found?: boolean
   verified?: boolean
   match_level?: string
@@ -99,7 +100,21 @@ export type V3Profile = {
 
 
 export type Listing = {
+  listed?: boolean
+  product_status?: number
+  is_pre_sale?: boolean
+  is_self_trade_car?: boolean
+  source_type_name?: string
+  plate_date?: string
   evidence?: {
+    sku?: string
+    shop_id?: string
+    source_type?: number
+    direct?: boolean
+    can_order?: boolean
+    cash_yuan?: number
+    total_yuan?: number
+    conclusion?: Record<string, number | string>
     scores?: Record<string, number>
     claims?: number | null
     records?: number | null
@@ -177,6 +192,7 @@ export type Meta = {
   shops?: ShopSummary[]
   display_score_floor?: number | null
   pricing_policy?: string
+  ingest_at?: string
   captured_at?: string
   ranked_at?: string
   ranked_count?: number
