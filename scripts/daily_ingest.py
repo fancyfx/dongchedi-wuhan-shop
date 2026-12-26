@@ -3,8 +3,8 @@
 
 Fetches Dongchedi Wuhan shop list (search_id paging), reads detail cash prices,
 enforces Wuhan-only + <=6.0w cash-price hard filters, syncs missing AutoHome specs,
-scores with V4 dual-angle engine (Holiday Tourer & Daily Hard-Currency), downloads
-covers, and writes both Wuhan Top-30 boards.
+scores with V5, downloads
+covers, and writes the Wuhan Top 30.
 """
 from __future__ import annotations
 
@@ -35,14 +35,14 @@ from dcd_fetch import (  # noqa: E402
 from display_gate import (  # noqa: E402
     DISPLAY_LIMIT,
     apply_display_flags,
-    build_value_board,
+    clear_legacy_ranks,
     display_sort_key,
     is_local_wuhan,
     numeric_score,
-    numeric_value_score,
     ranked_threshold,
 )
-from filters import admission_reason  # noqa: E402
+from filters import FILTER_META, admission_reason
+from ranking_v2.config import SCORE_VERSION, WEIGHTS  # noqa: E402
 from shops import (  # noqa: E402
     BUYER_CITY,
     DIRECT_SHOPS,
@@ -55,6 +55,7 @@ from shops import (  # noqa: E402
 
 SHANGHAI = timezone(timedelta(hours=8))
 MARKET_KEYS = (
+    "plate_date", "listed", "is_pre_sale", "evidence",
     "title",
     "price",
     "price_type",
@@ -97,25 +98,16 @@ MARKET_KEYS = (
 )
 SCORE_KEYS = (
     "total_score",
-    "value_total_score",
     "score_eligible",
     "score_version",
-    "score_v1",
     "sort_scores",
-    "value_sort_scores",
     "condition_gate",
     "recommendation_gate",
-    "value_recommendation_gate",
     "veto_reasons",
-    "value_veto_reasons",
     "v3_profile",
-    "value_profile",
     "evaluation",
-    "value_evaluation",
     "score_reasons",
-    "value_reasons",
     "score_warnings",
-    "value_warnings",
     "confidence",
     "config_coverage",
     "energy_confidence",
@@ -251,7 +243,7 @@ def apply_catalog_update(
     display_limit: int = DISPLAY_LIMIT,
     now: str,
 ) -> dict[str, Any]:
-    """Diff, Wuhan-only enforcement, sold/reserved reconciliation, and dual-board split."""
+    """Diff, Wuhan-only enforcement, sold/reserved reconciliation, and ranking."""
     by_sku: dict[str, dict[str, Any]] = {}
     order: list[str] = []
     changelog: list[dict[str, Any]] = []
@@ -294,6 +286,8 @@ def apply_catalog_update(
         elif status == "reserved":
             was_reserved = old.get("sale_status") == "reserved"
             was_displayed = sku in previous_by_sku
+            if info.get("item"):
+                old = by_sku[sku] = merge_record(old, info["item"])
             old["sale_status"] = "reserved"
             old["product_status"] = info.get("product_status", 5)
             if info.get("status_modify_time"):
@@ -396,9 +390,7 @@ def apply_catalog_update(
             if old.get("sale_status") != "on_sale":
                 old["sale_status"] = "on_sale"
             if "score_eligible" in item:
-                for key in SCORE_KEYS:
-                    if key in item:
-                        old[key] = item[key]
+                by_sku[sku] = merge_record(old, item)
             continue
         merged = merge_record(old, item)
         merged["sale_status"] = "on_sale"
@@ -406,15 +398,14 @@ def apply_catalog_update(
         by_sku[sku] = merged
         add(kind, merged, old, None)
 
-    def resplit() -> tuple[list[dict[str, Any]], set[str], list[dict[str, Any]]]:
+    def resplit() -> tuple[list[dict[str, Any]], set[str]]:
         all_pool = [by_sku[sku] for sku in order if sku in by_sku]
         scored = [row for row in all_pool if numeric_score(row) is not None]
         scored.sort(key=display_sort_key)
         display, _below = apply_display_flags(scored, display_limit)
-        value_display = build_value_board(all_pool, display_limit)
-        return display, {str(item["sku"]) for item in display}, value_display
+        return display, {str(item["sku"]) for item in display}
 
-    display, display_ids, value_display = resplit()
+    display, display_ids = resplit()
     if not admit_below_threshold:
         rolled = [sku for sku in admitted_new if sku not in display_ids]
         if rolled:
@@ -426,20 +417,15 @@ def apply_catalog_update(
                 item = by_sku.pop(sku)
                 order = [existing for existing in order if existing != sku]
                 add("rejected_below_top100", item, None, "not_in_display_top100")
-            display, display_ids, value_display = resplit()
+            display, display_ids = resplit()
 
-    value_display_ids = {str(item["sku"]) for item in value_display}
     for sku, item in by_sku.items():
+        clear_legacy_ranks(item)
+        if numeric_score(item) is None:
+            item["library_rank"] = None
         if sku not in display_ids:
             item["display"] = False
-            item["holiday_display"] = False
             item["rank"] = None
-            item["holiday_rank"] = None
-        if sku not in value_display_ids:
-            item["value_display"] = False
-            item["value_rank"] = None
-            item["wuhan_display"] = False
-            item["wuhan_rank"] = None
 
     for sku in previous_display:
         if sku in display_ids or sku not in by_sku:
@@ -459,9 +445,6 @@ def apply_catalog_update(
     return {
         "inventory": inventory_out,
         "ranked": display,
-        "ranked_holiday": display,
-        "ranked_value": value_display,
-        "ranked_wuhan": value_display,
         "below": below,
         "issues": issues,
         "changelog": changelog,
@@ -501,35 +484,33 @@ def write_catalog(
     shop_ids: list[str] | None = None,
 ) -> None:
     display = result["ranked"]
-    value_display = result.get("ranked_value") or result.get("ranked_wuhan") or []
     dump_json(catalog / "listings-filtered.json", result["inventory"])
-    dump_json(catalog / "listings-ranked-holiday.json", display)
     dump_json(catalog / "listings-ranked.json", display)
-    dump_json(catalog / "listings-ranked-value.json", value_display)
-    dump_json(catalog / "listings-ranked-wuhan.json", value_display)
     dump_json(catalog / "listings-below-display.json", result["below"])
     dump_json(catalog / "data-issues.json", result["issues"])
 
-    shortlist = display[:30]
-    cheapest = sorted(
-        display,
-        key=lambda item: (
-            float(item.get("effective_price_wan") or item.get("price") or 99),
-            -(numeric_score(item) or 0),
-        ),
-    )[:30]
-    dump_json(catalog / "shortlist-ranked.json", shortlist)
-    dump_json(catalog / "shortlist-cheapest.json", cheapest)
-
     meta_path = catalog / "meta.json"
-    meta = load_json(meta_path, {})
+    previous = load_json(meta_path, {})
+    meta = {k: previous[k] for k in ("ingest_at", "energy_prices", "energy_scenario",
+            "verified_specs_file", "data_quality_policy") if k in previous}
+    meta.update(score_version=SCORE_VERSION, sort_weights=WEIGHTS,
+                sort_method="wuhan_v5",
+                sort_preference="evidence_first", filters=FILTER_META,
+                pricing_policy="武汉自营现车，全款方案含服务费不超过6万元，保险另核",
+                sort_formula="按五项分数加权，贡献分见 contributions，待复检不入榜")
     inv = result["inventory"]
-    on_sale_count = sum(1 for x in inv if x.get("sale_status") != "reserved")
+    on_sale_count = sum(1 for x in inv if x.get("sale_status") == "on_sale"
+                        and x.get("listed") and not x.get("is_pre_sale"))
+    review = [x for x in inv if x.get("recommendation_gate") == "REVIEW"]
+    meta["review_count"] = len(review)
+    # A concise, unranked checklist rather than a second set of scores.
+    fields = ("sku", "title", "detail_url", "shop_id", "veto_reasons")
+    dump_json(catalog / "listings-review.json", [
+        {k: x.get(k) for k in fields} for x in sorted(review, key=lambda row: str(row["sku"]))
+    ])
     reserved_count = sum(1 for x in inv if x.get("sale_status") == "reserved")
     hol_vetoed = sum(1 for x in inv if x.get("recommendation_gate") == "VETO")
     hol_eligible = sum(1 for x in inv if numeric_score(x) is not None)
-    val_vetoed = sum(1 for x in inv if x.get("value_recommendation_gate") == "VETO")
-    val_eligible = sum(1 for x in inv if numeric_value_score(x) is not None)
 
     reg = DIRECT_SHOPS.get(WUHAN_SHOP_ID) or {}
     meta["shop_id"] = WUHAN_SHOP_ID
@@ -547,42 +528,6 @@ def write_catalog(
         "inventory_count": len(inv),
         "top_count": len(display),
     }]
-    meta["boards"] = {
-        "holiday": {
-            "key": "holiday",
-            "label": "节假日大空间高配榜",
-            "subtitle": "大空间 · 高配智驾 · 耐静置好修（纯油严选）",
-            "data_file": "listings-ranked-holiday.json",
-            "inventory_count": len(inv),
-            "on_sale_count": on_sale_count,
-            "reserved_count": reserved_count,
-            "vetoed_count": hol_vetoed,
-            "eligible_count": hol_eligible,
-            "ranked_count": len(display),
-            "display_limit": DISPLAY_LIMIT,
-            "display_score_floor": display[-1].get("total_score") if display else None,
-        },
-        "value": {
-            "key": "value",
-            "label": "日常保值硬通货榜",
-            "subtitle": "三大件稳 · 低耗省心 · 二手高残值（轿SUV同权）",
-            "data_file": "listings-ranked-value.json",
-            "inventory_count": len(inv),
-            "on_sale_count": on_sale_count,
-            "reserved_count": reserved_count,
-            "vetoed_count": val_vetoed,
-            "eligible_count": val_eligible,
-            "ranked_count": len(value_display),
-            "display_limit": DISPLAY_LIMIT,
-            "display_score_floor": value_display[-1].get("total_score") if value_display else None,
-        },
-    }
-    meta["value_ranked_count"] = len(value_display)
-    meta["value_eligible_count"] = val_eligible
-    meta["value_display_score_floor"] = value_display[-1].get("total_score") if value_display else None
-    meta["wuhan_ranked_count"] = len(value_display)
-    meta["wuhan_eligible_count"] = val_eligible
-    meta["wuhan_display_score_floor"] = value_display[-1].get("total_score") if value_display else None
     meta["on_sale_count"] = on_sale_count
     meta["reserved_count"] = reserved_count
     meta["vetoed_count"] = hol_vetoed
@@ -595,18 +540,14 @@ def write_catalog(
     meta["display_limit"] = DISPLAY_LIMIT
     meta["display_score_floor"] = display[-1].get("total_score") if display else None
     meta["ingest_score_threshold"] = threshold
-    meta["ingest_at"] = now
+    if "ingest_at" in result:
+        meta["ingest_at"] = result["ingest_at"]
     dump_json(meta_path, meta)
 
     if catalog.resolve() == (ROOT / "data").resolve():
         for name in (
-            "listings-ranked-holiday.json",
-            "listings-ranked-value.json",
             "listings-ranked.json",
-            "listings-ranked-wuhan.json",
             "listings-filtered.json",
-            "shortlist-ranked.json",
-            "shortlist-cheapest.json",
         ):
             source = catalog / name
             if source.exists():
@@ -614,14 +555,10 @@ def write_catalog(
         dash = ROOT / "dashboard" / "public" / "data"
         if dash.exists():
             for name in (
-                "listings-ranked-holiday.json",
-                "listings-ranked-value.json",
                 "listings-ranked.json",
-                "listings-ranked-wuhan.json",
                 "listings-filtered.json",
-                "shortlist-ranked.json",
-                "shortlist-cheapest.json",
                 "data-issues.json",
+                "listings-review.json",
                 "meta.json",
             ):
                 source = catalog / name
@@ -640,7 +577,7 @@ def _score_incoming(
     by_sku = {str(item.get("sku")): item for item in inventory}
     to_score = [
         item for item in kept
-        if force_rescore_all or classify_change(by_sku.get(str(item.get("sku"))), item) != "unchanged"
+        if force_rescore_all or "evidence" in item or classify_change(by_sku.get(str(item.get("sku"))), item) != "unchanged"
     ]
     notes: dict[str, Any] = {
         "scored": 0,
@@ -683,6 +620,10 @@ def _score_incoming(
                 item = dict(item)
                 item["specs"] = specs
                 item["detailed_config"] = old.get("detailed_config") or specs
+        if old and item.get("title") == old.get("title"):
+            for key in ("battery_soh", "battery_report_verified", "battery_case_checked", "warranty_checked"):
+                if key in old:
+                    item[key] = old[key]
         scored[sku] = prepare_and_score(item, verified)
     notes["scored"] = len(scored)
     merged_incoming = [scored.get(str(item.get("sku")), item) for item in kept]
@@ -737,7 +678,7 @@ def sync_missing_covers(items: list[dict[str, Any]], *, max_workers: int = 6) ->
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="懂车帝武汉店每日入库（仅拉取 shop_id=118608 武汉本店，V4双视角打分输出两份榜单）",
+        description="懂车帝武汉店每日入库（仅拉取 shop_id=118608 武汉本店，V5 节假日家庭用车榜）",
         epilog="快照落在 data/snapshots/YYYYMMDD/ 时会自动导出看板 today-updates.json",
     )
     parser.add_argument("--shops", default=WUHAN_SHOP_ID, help="门店范围：锁定武汉店 118608（忽略任何非武汉店ID）")
@@ -816,7 +757,9 @@ def _reconcile_missing_inventory(
             }
             continue
         if sale["sale_status"] == "reserved":
+            from ranking_v2.evidence import attach_detail
             out[sku] = {
+                "item": prepare_and_score(attach_detail(dict(row), detail, listed=False), verified),
                 "status": "reserved",
                 "product_status": sale["product_status"],
                 "status_modify_time": sale["status_modify_time"],
@@ -864,8 +807,9 @@ def _reconcile_missing_inventory(
             out[sku] = {"status": "hard_rejected", "item": candidate, "reason": hard_reason}
             continue
 
-        if price_of(row) != price_of(candidate) or row.get("sale_status") == "reserved":
-            candidate = prepare_and_score(candidate, verified)
+        from ranking_v2.evidence import attach_detail
+        attach_detail(candidate, detail, listed=False)
+        candidate = prepare_and_score(candidate, verified)
         out[sku] = {
             "status": "on_sale",
             "product_status": sale["product_status"],
@@ -939,6 +883,14 @@ def run(argv: list[str] | None = None) -> dict[str, Any]:
             skip_live_fetch=args.skip_live_fetch,
             dry_run=args.dry_run,
         )
+    # A failed lookup or a missing list card cannot inherit yesterday's PASS.
+    if not args.limit:
+        fresh = {str(x["sku"]) for x in kept}
+        for row in inventory:
+            if str(row["sku"]) not in fresh:
+                row.update(listed=False, recommendation_gate="REVIEW", condition_gate="MANUAL_REVIEW",
+                           veto_reasons=["当日列表或详情未确认"],
+                           score_warnings=["当日列表或详情未确认"], total_score=None)
     incoming, score_notes = _score_incoming(
         kept,
         inventory,
@@ -980,9 +932,10 @@ def run(argv: list[str] | None = None) -> dict[str, Any]:
 
     covers_downloaded = 0
     if not args.dry_run:
+        result["ingest_at"] = started
         write_catalog(catalog, result, now=started, threshold=result["threshold"], shop_ids=list(WUHAN_ONLY_SHOP_IDS))
         if not args.fixtures and not args.no_covers and catalog.resolve() == (ROOT / "data").resolve():
-            cover_targets = list(result["ranked"]) + list(result["ranked_value"]) + [
+            cover_targets = [
                 x for x in result["inventory"] if x.get("recommendation_gate") != "VETO"
             ]
             covers_downloaded = sync_missing_covers(cover_targets)
@@ -1025,9 +978,6 @@ def run(argv: list[str] | None = None) -> dict[str, Any]:
         "threshold": result["threshold"],
         "changelog_counts": counts,
         "display_count": len(result["ranked"]),
-        "holiday_display_count": len(result["ranked_holiday"]),
-        "value_display_count": len(result["ranked_value"]),
-        "wuhan_display_count": len(result["ranked_value"]),
         "below_display_count": len(result["below"]),
         "issue_count": len(result["issues"]),
         "inventory_count": len(result["inventory"]),

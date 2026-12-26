@@ -128,24 +128,20 @@ def validate_new_only_policy() -> None:
     assert not invalid, list(invalid.items())[:5]
     assert not any(path.exists() for path in LEGACY_SHARDS), "legacy exact-trim shard still exists"
 
-    ranked_hol = json.loads((ROOT / "data" / "listings-ranked-holiday.json").read_text(encoding="utf-8"))
-    ranked_val = json.loads((ROOT / "data" / "listings-ranked-value.json").read_text(encoding="utf-8"))
+    ranked = json.loads((ROOT / "data" / "listings-ranked.json").read_text(encoding="utf-8"))
     issues = json.loads((ROOT / "data" / "data-issues.json").read_text(encoding="utf-8"))
     filtered = json.loads((ROOT / "data" / "listings-filtered.json").read_text(encoding="utf-8"))
     below_path = ROOT / "data" / "listings-below-display.json"
     below = json.loads(below_path.read_text(encoding="utf-8")) if below_path.exists() else []
-    assert len(ranked_hol) <= 30
-    assert len(ranked_val) <= 30
+    assert len(ranked) <= 30
     assert all(str(x.get("shop_id") or "") == "118608" for x in filtered), "non-Wuhan SKU leaked into filtered!"
-    assert all(str(x.get("shop_id") or "") == "118608" and x.get("display") is not False for x in ranked_hol)
-    assert all(str(x.get("shop_id") or "") == "118608" and x.get("display") is not False for x in ranked_val)
-    assert len(filtered) == len(ranked_hol) + len(below) + len(issues)
-    assert all(x.get("score_eligible") is True for x in ranked_hol)
-    assert all(x.get("score_eligible") is True for x in ranked_val)
+    assert all(str(x.get("shop_id") or "") == "118608" and x.get("display") is not False for x in ranked)
+    assert len(filtered) == len(ranked) + len(below) + len(issues)
+    assert all(x.get("score_eligible") is True for x in ranked)
     assert all(x.get("score_eligible") is False for x in issues)
     print(
-        f"validated Wuhan-only dual-board config: mapped={len(mapping)} "
-        f"holiday={len(ranked_hol)} value={len(ranked_val)} issues={len(issues)} wuhan_filtered={len(filtered)}"
+        f"validated Wuhan-only single-board config: mapped={len(mapping)} "
+        f"holiday={len(ranked)} issues={len(issues)} wuhan_filtered={len(filtered)}"
     )
 
 

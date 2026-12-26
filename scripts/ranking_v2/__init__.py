@@ -1,4 +1,4 @@
-"""Ranking engine V2: fixed-anchor scores with exact-trim V3 configuration data."""
+"""Ranking engine V5: fixed-anchor scores with exact-trim V3 configuration data."""
 
 from .score import score_listing, SCORE_VERSION
 from .apply_verified import apply_verified_to_listings

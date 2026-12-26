@@ -224,7 +224,7 @@ def parse_fulfillment_fees(detail: dict[str, Any], *, expected_city: str = BUYER
 
     api_plate: int | None = None
     pp_list = (comp.get("purchase_plan") or {}).get("paytype_detail_list") or []
-    pp0 = pp_list[0] if pp_list and isinstance(pp_list[0], dict) else {}
+    pp0 = next((p for p in pp_list if p.get("paytype") == 1), {})
     for pi in pp0.get("price_item_list") or []:
         if not isinstance(pi, dict) or pi.get("price_type") != 17:
             continue
@@ -381,6 +381,9 @@ def normalize_card(card: dict[str, Any], detail: dict[str, Any] | None = None) -
     base_wan = item.get("cash_price_wan") if item.get("cash_price_wan") not in (None, "") else item.get("price")
     if base_wan not in (None, ""):
         item["landed_price_wan"] = compute_landed_price_wan(float(base_wan), costs["landed_extra_yuan"])
+    if detail:
+        from ranking_v2.evidence import attach_detail
+        attach_detail(item, detail)
     return item
 
 

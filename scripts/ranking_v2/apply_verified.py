@@ -358,6 +358,10 @@ def enrich_specs_with_live_tree(item: dict[str, Any], *, allow_title_match: bool
         val = profile.get(k)
         if val not in (None, ""):
             specs[k] = val
+    # Replace older derived flags, including stale True values and mixed options.
+    specs.setdefault("features", {}).update(profile["features"])
+    for key in ("cargo_l", "rear_fold", "catalog_title", "cruise_source", "seat_source"):
+        specs[key] = profile.get(key)
     specs["live_spec_id"] = profile["spec_id"]
     item["specs"] = specs
     item["detailed_config"] = specs

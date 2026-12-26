@@ -123,9 +123,9 @@ def _parse_airbags(rows: dict[str, str]) -> int | None:
     if not any((front, side, curtain)):
         return None
     count = 0
-    if "主●" in front or _has_mark(front):
+    if "主●" in front:
         count += 1
-    if "副●" in front or _has_mark(front):
+    if "副●" in front:
         count += 1
     if "前●" in side:
         count += 2
@@ -136,9 +136,15 @@ def _parse_airbags(rows: dict[str, str]) -> int | None:
     return count
 
 
+def _standard(raw: str) -> str:
+    """Keep only standard alternatives, e.g. ● 定速 / ○ 自适应."""
+    return " ".join(re.findall(r"●[^○●|/]*", raw or ""))
+
+
 def _parse_cruise(raw: str) -> tuple[bool | None, str | None]:
     if not raw or raw == "-":
         return None, None
+    raw = _standard(raw)
     if "全速自适应" in raw and _has_mark(raw):
         return True, "全速自适应巡航"
     if "自适应" in raw and _has_mark(raw):
@@ -184,6 +190,8 @@ def _build_tree_features(rows: dict[str, str]) -> dict[str, Any]:
         "中控屏幕尺寸",
         "中控彩色屏幕",
     )
+    assist_img, seat_fn, phone, sunroof, seat_mat_std = map(
+        _standard, (assist_img, seat_fn, phone, sunroof, _row(rows, "座椅材质")))
     screen_m = _INCH_RE.search(screen_s) or _NUM_RE.search(screen_s)
     screen_inch = float(screen_m.group(1)) if screen_m else None
 
@@ -201,11 +209,14 @@ def _build_tree_features(rows: dict[str, str]) -> dict[str, Any]:
             return True
         return False
 
-    seat_mat = _row(rows, "座椅配置::座椅材质", "座椅材质")
+    seat_mat = seat_mat_std
     chip_val = _row(rows, "智能化配置::车载智能芯片", "互联/智能化::车载智能芯片", "车载智能芯片")
 
     return {
         "airbags": _parse_airbags(rows),
+        "led": "LED" in _standard(_row(rows, "近光灯光源")),
+        "tpms": tri("胎压监测功能", "胎压显示"),
+        "auto_ac": "自动" in _standard(climate),
         "esp": tri("主动安全::车身稳定控制(ESC/ESP/DSC等)", "车身稳定控制(ESC/ESP/DSC等)"),
         "aeb": tri("主动安全::主动刹车/主动安全系统", "主动刹车/主动安全系统"),
         "fcw": tri("主动安全::前方碰撞预警", "前方碰撞预警"),
@@ -354,8 +365,13 @@ def extract_live_profile(spec_id: str | None) -> dict[str, Any] | None:
         "battery_type": battery_type,
         "ev_range_km": ev_range,
         "knee_airbag": _has_mark(rows.get("被动安全::膝部气囊")),
-        "has_reverse_camera": ("倒车影像" in assist_img and _has_mark(assist_img)),
-        "has_fixed_cruise": ("定速巡航" in cruise_raw and _has_mark(cruise_raw)),
+        "cargo_l": _parse_int(_row(rows, "后备厢容积(L)", "行李厢容积(L)")),
+        "rear_fold": "●" in _row(rows, "后排座椅放倒形式"),
+        "catalog_title": tree.get("title"),
+        "cruise_source": cruise_raw,
+        "seat_source": _row(rows, "主/副驾驶座电动调节"),
+        "has_reverse_camera": "倒车影像" in _standard(assist_img),
+        "has_fixed_cruise": "定速巡航" in _standard(cruise_raw),
         "features": _build_tree_features(rows),
     }
 

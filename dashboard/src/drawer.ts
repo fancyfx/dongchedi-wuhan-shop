@@ -1,4 +1,4 @@
-import type { BoardKey, Listing, SortKey } from './types'
+import type { Listing, SortKey } from './types'
 
 function cashPrice(item: Listing): number {
   return Number(item.effective_price_wan ?? item.cash_price_wan ?? item.price)
@@ -65,13 +65,12 @@ export function miniMetersHtml(item: Listing): string {
 
 export function scoreBarsHtml(item: Listing, compact = false): string {
   const ss = item.sort_scores
-  const isValue = item.board_scope === 'value' || ss?.mode === 'value'
   const dims: { label: string; val: number | null | undefined; cls: string }[] = [
-    { label: isValue ? '三大件/保值' : '耐静置/好修', val: ss?.powertrain_score, cls: 'dim-pt' },
-    { label: isValue ? '均衡空间' : '大空间装载', val: ss?.space_score, cls: 'dim-sp' },
-    { label: isValue ? '实用配置' : '智驾舒适高配', val: ss?.config_score, cls: 'dim-cfg' },
-    { label: '里程车况', val: ss?.condition_score, cls: 'dim-cond' },
-    { label: isValue ? '价格/油耗值' : '全款折旧值', val: ss?.value_price_score ?? ss?.price_score, cls: 'dim-val' },
+    { label: '耐静置/好修', val: ss?.powertrain_score, cls: 'dim-pt' },
+    { label: '大空间装载', val: ss?.space_score, cls: 'dim-sp' },
+    { label: '智驾舒适高配', val: ss?.config_score, cls: 'dim-cfg' },
+    { label: '实车检测', val: ss?.condition_score, cls: 'dim-cond' },
+    { label: '购置与能耗', val: ss?.value_price_score ?? ss?.price_score, cls: 'dim-val' },
   ]
   return `
     <div class="dim-bars ${compact ? 'compact' : ''}">
@@ -90,18 +89,14 @@ export function scoreBarsHtml(item: Listing, compact = false): string {
 }
 
 export function renderFilterSheetBody(opts: {
-  board: BoardKey
   q: string
   priceMax: string
   sort: SortKey
   shownCount: number
   totalCount: number
 }): string {
-  const boardLbl = opts.board === 'holiday' ? '节假日大空间高配榜' : '日常保值硬通货榜'
-  const hotKeywords =
-    opts.board === 'holiday'
-      ? ['探界者', '哈弗H6', '长安CS75', '瑞虎8', '传祺GS4', '迈锐宝XL', '君威', '传祺M6']
-      : ['昂克赛拉', '迈锐宝XL', '途铠', '伊兰特', '雷凌', '君威', '捷达VS5', '秦PLUS']
+  const boardLbl = '节假日家庭用车榜'
+  const hotKeywords = ['哈弗H6', '长安', '锐程CC', '标致408', '迈锐宝XL']
   const budgetOptions: [string, string][] = [
     ['', '不限预算(≤6万)'],
     ['4', '≤ 4万'],
@@ -110,11 +105,11 @@ export function renderFilterSheetBody(opts: {
     ['5.5', '≤ 5.5万'],
   ]
   const sortOptions: [SortKey, string][] = [
-    ['recommend', 'V4 顾问综合排名'],
-    ['powertrain', '三大件/保值最稳'],
+    ['recommend', 'V5 顾问综合排名'],
+    ['powertrain', '维护便利优先'],
     ['config', '配置最丰富'],
     ['discount', '折旧最狠(折数低)'],
-    ['price', '全款现金价最低'],
+    ['price', '含费全款最低'],
     ['mileage', '实表里程最低'],
   ]
 
@@ -134,7 +129,7 @@ export function renderFilterSheetBody(opts: {
       </div>
 
       <div class="fs-group">
-        <label class="fs-label" for="sheet-pmax">武汉店全款现金价上限（免异地物流费，万）</label>
+        <label class="fs-label" for="sheet-pmax">武汉店含费全款上限（免异地物流费，万）</label>
         <div class="fs-chips">
           ${budgetOptions
             .map(
@@ -165,7 +160,7 @@ export function renderFilterSheetBody(opts: {
     </div>`
 }
 
-export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday'): string {
+export function renderDetailDrawerBody(item: Listing): string {
   const p = item.v3_profile
   const sp = item.specs || item.detailed_config || {}
   const feat = (sp.features || {}) as Record<string, unknown>
@@ -206,23 +201,13 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday
   const effWan = cashPrice(item)
   const plateYuan = Math.round(item.plate_service_fee_yuan ?? 500)
 
-  const isHolidayBoard = board === 'holiday'
-  const primaryBoardLabel = isHolidayBoard ? '假日大空间榜' : '日常保值榜'
-  const secondaryRankBadge = isHolidayBoard
-    ? item.value_rank
-      ? `<span class="cross-rank-pill">保值榜 #${String(item.value_rank).padStart(2, '0')}</span>`
-      : ''
-    : item.holiday_rank
-      ? `<span class="cross-rank-pill">假日榜 #${String(item.holiday_rank).padStart(2, '0')}</span>`
-      : ''
-
+  const primaryBoardLabel = '家庭用车榜'
   return `
     <div class="drawer-hero">
       <div class="drawer-cover">${coverImgHtml(item)}</div>
       <div class="drawer-head-info">
         <div class="drawer-badges">
           <span class="rank-pill">${primaryBoardLabel} #${String(item.rank ?? '—').padStart(2, '0')}</span>
-          ${secondaryRankBadge}
           <span class="origin-badge local">武汉本店现车</span>
           ${p?.archetype_badge ? `<span class="arch-pill">${esc(p.archetype_badge)}</span>` : ''}
           ${p?.gearbox_label ? `<span class="gb-pill ${gearboxClass(p.gearbox_tier)}">${esc(p.gearbox_label)}</span>` : ''}
@@ -231,7 +216,7 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday
         <div class="drawer-sub">${esc([item.manufacturer, yearStr, mileStr, '武汉本店直营'].filter(Boolean).join(' · '))} · SKU ${esc(item.sku)}</div>
         <div class="drawer-price-strip">
           <div class="dp-main">
-            <span class="dp-label">武汉店全款现金价（免物流直提）</span>
+            <span class="dp-label">武汉店含费全款（免物流直提）</span>
             <span class="dp-num">${effWan.toFixed(2)}<small>万</small></span>
           </div>
           ${p?.msrp_wan ? `
@@ -249,9 +234,9 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday
 
     <div class="landed-cost-box">
       <div class="lc-item"><span>车源门店</span><strong>懂车帝汽车商城·武汉店</strong></div>
-      <div class="lc-item"><span>全款现金价</span><strong>${effWan.toFixed(2)} 万</strong></div>
-      <div class="lc-item"><span>物流与看车</span><strong>0 元（本店现车上架实看）</strong></div>
-      <div class="lc-item"><span>本地上牌服务费</span><strong>${plateYuan} 元（武汉标准）</strong></div>
+      <div class="lc-item"><span>含费全款</span><strong>${effWan.toFixed(2)} 万</strong></div>
+      <div class="lc-item"><span>车辆标价</span><strong>${item.cash_price_wan?.toFixed(2) ?? '—'} 万</strong></div>
+      <div class="lc-item"><span>过户服务费</span><strong>${plateYuan} 元（已计入）</strong></div>
     </div>
 
     ${p?.recommend_reason ? `<div class="drawer-callout"><strong>顾问推荐理由：</strong>${esc(p.recommend_reason)}</div>` : ''}
@@ -259,17 +244,27 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday
     <section class="drawer-sec">
       <h3>五维专业评分拆解</h3>
       ${scoreBarsHtml(item)}
+      <p>加权分 · ${Object.entries(item.sort_scores?.contributions || {}).map(([k,v]) =>
+        `${({condition:'车况', space:'空间', powertrain:'维护', config:'配置', value_price:'成本'} as Record<string,string>)[k]} ${v.toFixed(1)}`).join(' / ')}</p>
+    </section>
+    <section class="drawer-sec">
+      <h3>平台检测与待核事项</h3>
+      <p>骨架 ${item.evidence?.scores?.skeleton ?? '待核'} · 动力 ${item.evidence?.scores?.power ?? '待核'} · 底盘 ${item.evidence?.scores?.chassis ?? '待核'}</p>
+      <p>出险 ${item.evidence?.claims ?? '未知'} · 过户 ${item.evidence?.transfer_count ?? '未知'} · 维保记录 ${item.evidence?.records ?? '未知'}</p>
+      <p>${esc(item.score_warnings?.join('、') || '请独立复检')}</p>
+      <details><summary>检测图片原注 · ${esc(String(item.evidence?.report_id || '编号待核'))}</summary>
+        <p>${esc(item.evidence?.defects?.join('、') || '无图注，需核原报告')}</p></details>
     </section>
 
     <section class="drawer-sec">
-      <h3>三大件、底盘与年养车成本</h3>
+      <h3>三大件、底盘与维护</h3>
       <div class="spec-kv-grid">
         <div><span>发动机</span><strong>${esc(p?.engine_summary || sp.engine || '—')} ${sp.engine_model ? `(${esc(sp.engine_model)})` : ''}</strong></div>
         <div><span>供油/进气</span><strong>${esc([p?.intake, p?.fuel_injection].filter(Boolean).join(' · ') || '—')}</strong></div>
         <div><span>变速箱</span><strong>${esc(sp.transmission_type || p?.gearbox_label || sp.transmission || '—')}</strong></div>
         <div><span>后悬架/驱动</span><strong>${esc([p?.rear_suspension, p?.drive_type].filter(Boolean).join(' · ') || '—')}</strong></div>
         <div><span>轴距/车身</span><strong>${esc([sp.wheelbase_mm ? `${sp.wheelbase_mm}mm` : '', sp.body_type || ''].filter(Boolean).join(' · ') || '—')}</strong></div>
-        <div><span>油号/年保养</span><strong>${esc([p?.fuel_grade, p?.maintenance_estimate].filter(Boolean).join(' · ') || '—')}</strong></div>
+        <div><span>油号/保养</span><strong>${esc([p?.fuel_grade, p?.maintenance_estimate].filter(Boolean).join(' · ') || '—')}</strong></div>
       </div>
       ${p?.reliability_notes?.length ? `<ul class="note-list">${p.reliability_notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
     </section>
@@ -297,7 +292,7 @@ export function renderDetailDrawerBody(item: Listing, board: BoardKey = 'holiday
     </section>` : ''}
 
     <div class="drawer-footer-actions">
-      <a class="btn-secondary" href="?sku=${encodeURIComponent(item.sku)}">查看完整汽车之家参配</a>
+      <a class="btn-secondary" href="?sku=${encodeURIComponent(item.sku)}&amp;spec=${encodeURIComponent(item.specs?.live_spec_id ?? '')}">查看完整汽车之家参配</a>
       <a class="btn-primary" href="${esc(item.detail_url)}" target="_blank" rel="noopener noreferrer">打开懂车帝原车页 ↗</a>
     </div>
   `
@@ -308,17 +303,14 @@ export function renderCompareDrawerBody(items: Listing[]): string {
   const cols = items.length
   const rows: { label: string; render: (x: Listing) => string }[] = [
     {
-      label: '双榜排名 / 定位',
+      label: '排名 / 定位',
       render: (x) => {
-        const rankBits: string[] = []
-        if (x.holiday_rank) rankBits.push(`假日榜#${x.holiday_rank}`)
-        if (x.value_rank) rankBits.push(`保值榜#${x.value_rank}`)
-        const rankLbl = rankBits.length ? rankBits.join(' / ') : `#${x.rank ?? '—'}`
+        const rankLbl = `#${x.rank ?? '—'}`
         return `<b>${esc(rankLbl)}</b> · ${esc(x.v3_profile?.archetype_badge || '严选')}`
       },
     },
     {
-      label: '全款现金价',
+      label: '含费全款',
       render: (x) =>
         `<strong class="cmp-price">${cashPrice(x).toFixed(2)}万</strong>${x.v3_profile?.discount_fold ? ` <small>(${x.v3_profile.discount_fold}折 / 原${x.v3_profile.msrp_wan}万)</small>` : ''}`,
     },
@@ -342,7 +334,7 @@ export function renderCompareDrawerBody(items: Listing[]): string {
       render: (x) => esc(x.v3_profile?.powertrain_summary || '—'),
     },
     {
-      label: '预估年保养',
+      label: '预估保养',
       render: (x) => esc(x.v3_profile?.maintenance_estimate || '—'),
     },
     {
@@ -402,33 +394,16 @@ export function renderMethodologyModalBody(): string {
   return `
     <div class="method-body">
       <div class="method-lead">
-        V4.0 彻底移除一切外地异地调拨车源，<strong>100% 锁定懂车帝汽车商城·武汉店（shop_id=118608）本地现车</strong>，并针对两类截然不同的真实买家需求提供两份独立专业榜单。
+        V5 只比较武汉店自营、可订、非预售车辆。按全款方案含费不超过 6 万元筛选，保险另核。资料不完整、来源冲突、重大风险或需要复检的车不参加推荐。
       </div>
       <div class="method-grid">
-        <div class="method-card veto">
-          <h4>视角一：节假日长停 · 大空间高配省心榜</h4>
-          <ul>
-            <li><strong>适用人群</strong>：平时停地库两三周不开，只在节假日/周末全家自驾或返乡跑高速；追求大空间、高配置与外地随处好修。</li>
-            <li><strong>专属排雷</strong>：一票否决纯电与全部插混（防长停亏电与绿牌保费倒贴）、三缸、干式双离合、手动挡、高零整比老豪车及微型/小型车。</li>
-            <li><strong>权重（28%空间 + 28%耐静置好修 + 24%智驾舒适高配 + 12%车况 + 8%全款折旧）</strong>：对市区油耗脱敏，重奖 6AT/9AT、多点电喷、国民保有量神车及 L2 巡航/360全景/电尾门，严罚停产冷门与高暗电流车型。</li>
-          </ul>
-        </div>
-        <div class="method-card weights">
-          <h4>视角二：日常通勤 · 保值省心硬通货榜</h4>
-          <ul>
-            <li><strong>适用人群</strong>：每日上下班高频代步或家庭首台全能车；看重三大件零故障、低油耗与三年后再出手的高残值流通性。</li>
-            <li><strong>专属排雷</strong>：否决纯电、老架构/疑似营运插混、三缸、干式双离合与老豪车；<strong>对准新低里程 E-CVT 电混（如秦PLUS DM-i）开放参评</strong>。</li>
-            <li><strong>权重（35%三大件与二手保值率 + 22%低里程车况 + 18%全款与油耗经济性 + 15%实用安全配置 + 10%均衡空间）</strong>：取消反轿车偏见，让马自达/丰田/大众AT/通用B级车与省心SUV同台公平竞技。</li>
-          </ul>
-        </div>
+        <div class="method-card weights"><h4>节假日家庭出游</h4>
+          <p>实车车况 30% · 维护便利 22% · 乘坐装载 20% · 安全舒适 18% · 成本 10%</p>
+          <p>车况综合骨架、机械、维保及出险记录、车龄里程与磨损。空间参考轴距、宽高、行李厢及后排放倒，建议现场试装。</p></div>
+        <div class="method-card weights"><h4>如何核实</h4>
+          <p>成本项中全款占 88%，能耗占 12%。选装不计标配。插混、纯电需核电池健康报告、底盘与质保。</p></div>
       </div>
-      <div class="method-tips">
-        <h4>武汉本店现场验车与节假日长停必做事项</h4>
-        <ol>
-          <li><strong>现场上架验底盘 + 实测 12V 电瓶</strong>：所有上榜车源均在武汉本店，务必举升看底盘防尘套/水泵油底壳，并用蓄电池仪测 12V 电瓶 SOH（低于 65% 直接谈免费换新）。</li>
-          <li><strong>排查私接常电与待机耗电</strong>：拆掉前车主私接的 24 小时停车监控常电线；带车联网国产 SUV 长停超 20 天建议备百元锂电搭电宝。</li>
-        </ol>
-      </div>
+      <p>排名仅供参考，表示约看顺序。检测分来自平台，图注反映检测时状态，未记录出险次数不代表零出险。成交前请独立复检，检查 12V 电瓶、轮胎、漏水和静态耗电。</p>
     </div>
   `
 }

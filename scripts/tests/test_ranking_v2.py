@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V4 Wuhan-only dual-angle ranking regression tests."""
+"""V5 Wuhan-only single-board ranking regression tests."""
 from __future__ import annotations
 
 import json
@@ -126,7 +126,7 @@ def test_wuhan_only_policy_enforced_across_shops_and_catalog():
     assert not keep_listing(remote_car)
     assert "not_wuhan_118608" in (admission_reason(remote_car) or "")
 
-    for fname in ("listings-filtered.json", "listings-ranked-holiday.json", "listings-ranked-value.json"):
+    for fname in ("listings-filtered.json", "listings-ranked.json"):
         p = ROOT / "data" / fname
         if p.exists():
             rows = json.loads(p.read_text(encoding="utf-8"))
@@ -183,8 +183,7 @@ def test_same_trim_cheaper_lower_mileage_wins():
     a = {**base, "sku": "a", "price": 4.8, "mileage_wan": 2.0}
     b = {**base, "sku": "b", "price": 5.4, "mileage_wan": 6.0}
     a2, b2 = apply_verified_to_listings([a, b], verified)
-    assert score_listing(a2, mode="holiday")["total_score"] > score_listing(b2, mode="holiday")["total_score"]
-    assert score_listing(a2, mode="value")["total_score"] > score_listing(b2, mode="value")["total_score"]
+    assert score_listing(a2)["total_score"] > score_listing(b2)["total_score"]
 
 
 def test_mileage_score_low_beats_high():
@@ -235,7 +234,7 @@ def test_finance_reserve():
     assert abs(ep["effective_price_wan"] - 5.49) < 0.01
 
 
-def test_dual_angle_veto_and_board_divergence():
+def test_no_store_evidence_and_maintenance():
     suv_at = _fixture_trim()
     dct_niche = _fixture_trim()
     dct_niche["core_specs"]["transmission"] = "7挡湿式双离合变速箱(DCT)"
@@ -272,22 +271,12 @@ def test_dual_angle_veto_and_board_divergence():
         ],
         verified,
     )
-    hol = {r["sku"]: score_listing(r, mode="holiday") for r in rows}
-    val = {r["sku"]: score_listing(r, mode="value") for r in rows}
+    hol = {r["sku"]: score_listing(r) for r in rows}
 
-    # 1. Luxury high repair-cost car is vetoed on BOTH boards
-    assert hol["lux"]["recommendation_gate"] == "VETO"
-    assert val["lux"]["recommendation_gate"] == "VETO"
-
-    # 2. PHEV is vetoed on Holiday board (long-term parking risk), admitted on Value board
-    assert hol["dmi"]["recommendation_gate"] == "VETO"
-    assert val["dmi"]["recommendation_gate"] == "PASS"
-
-    # 3. Mainstream AT SUV crushes cold-brand DCT SUV on Holiday board
-    assert hol["suv_at"]["total_score"] - hol["niche"]["total_score"] >= 8.0
-
-    # 4. Hard-currency Mazda3 sedan scores higher on Value board than on SUV-focused Holiday board
-    assert val["mazda"]["total_score"] > hol["mazda"]["total_score"]
+    assert all(x["recommendation_gate"] != "PASS" for x in hol.values())
+    assert hol["lux"]["scores"]["powertrain"] < hol["suv_at"]["scores"]["powertrain"]
+    assert any("电池" in reason for reason in hol["dmi"]["warnings"])
+    assert sum(hol["suv_at"]["weights"].values()) == 1
 
 
 def main():
@@ -300,7 +289,7 @@ def main():
         test_phev_does_not_use_combined_for_cross_powertrain,
         test_95_costs_more_than_92,
         test_finance_reserve,
-        test_dual_angle_veto_and_board_divergence,
+        test_no_store_evidence_and_maintenance,
     ]
     failed = 0
     for fn in tests:

@@ -1,30 +1,16 @@
-"""V4 dual-angle Wuhan-only score weights, anchors, energy prices, and finance reserve."""
+"""V5 holiday Wuhan-only score weights, anchors, energy prices, and finance reserve."""
 from __future__ import annotations
 
-SCORE_VERSION = "v4.0.0"
+SCORE_VERSION = "v5.0.0"
 
-# Board A (Primary / Second-edition logic): 节假日长停 · 大空间高配省心榜
-WEIGHTS_HOLIDAY = {
-    "space": 0.28,
-    "powertrain": 0.28,
-    "config": 0.24,
-    "condition": 0.12,
-    "value_price": 0.08,
+# 武汉店节假日家庭用车榜
+WEIGHTS = {
+    "condition": 0.30,
+    "powertrain": 0.22,
+    "space": 0.20,
+    "config": 0.18,
+    "value_price": 0.10,
 }
-
-# Board B (Advisor Hard-Currency logic): 日常通勤 · 保值省心硬通货榜
-WEIGHTS_VALUE = {
-    "powertrain": 0.35,
-    "condition": 0.22,
-    "value_price": 0.18,
-    "config": 0.15,
-    "space": 0.10,
-}
-
-# Default export alias points to primary Holiday Tourer profile
-WEIGHTS = dict(WEIGHTS_HOLIDAY)
-
-BOARD_MODES = ("holiday", "value")
 
 VALUE_DISCOUNT_POINTS = [
     (0.32, 90),

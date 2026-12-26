@@ -50,21 +50,17 @@ def _base(**overrides):
     return item
 
 
-def _scored(sku, hol_score, val_score=None, price=4.0, **overrides):
-    v_sc = hol_score if val_score is None else val_score
+def _scored(sku, hol_score, price=4.0, **overrides):
     item = _base(
         sku=sku,
         price=price,
         cash_price_wan=price,
         total_score=hol_score,
-        value_total_score=v_sc,
         score_eligible=True,
         condition_gate="PASS",
         recommendation_gate="PASS" if hol_score >= 0 else "VETO",
-        value_recommendation_gate="PASS" if v_sc >= 0 else "VETO",
         effective_price_wan=price,
         sort_scores={"price_score": price, "powertrain_score": 90},
-        value_sort_scores={"price_score": price, "powertrain_score": 90},
     )
     item.update(overrides)
     return item
@@ -107,13 +103,13 @@ def test_existing_library_is_strictly_wuhan_and_passes_hard_filter():
     assert len(kept) == len(rows)
 
 
-def test_catalog_update_purges_non_wuhan_and_builds_dual_boards():
+def test_catalog_update_purges_non_wuhan_and_builds_single_board():
     inventory = [
-        _scored("remote_cq", 95.0, 95.0, price=4.5, shop_id="225430", city="重庆", is_local_wuhan=False),
-        _scored("wh_suv", 89.0, 81.0, price=5.2, title="探界者 2022款"),
-        _scored("wh_sedan", 76.0, 85.0, price=5.9, title="昂克赛拉 2021款"),
-        _scored("wh_dmi", -1.0, 82.0, price=4.2, title="秦PLUS DM-i", recommendation_gate="VETO", value_recommendation_gate="PASS"),
-        _scored("wh_res", 92.0, 90.0, price=4.0, sale_status="reserved"),
+        _scored("remote_cq", 95.0, price=4.5, shop_id="225430", city="重庆", is_local_wuhan=False),
+        _scored("wh_suv", 89.0, price=5.2, title="探界者 2022款"),
+        _scored("wh_sedan", 76.0, price=5.9, title="昂克赛拉 2021款"),
+        _scored("wh_dmi", -1.0, price=4.2, title="秦PLUS DM-i", recommendation_gate="VETO"),
+        _scored("wh_res", 92.0, price=4.0, sale_status="reserved"),
     ]
     res = apply_catalog_update(
         inventory,
@@ -127,13 +123,7 @@ def test_catalog_update_purges_non_wuhan_and_builds_dual_boards():
     # Non-Wuhan car purged from inventory!
     assert "remote_cq" not in inv_skus
     # Holiday board top-2: wh_suv (#1), wh_sedan (#2); wh_dmi vetoed on holiday board, wh_res hidden
-    assert [x["sku"] for x in res["ranked_holiday"]] == ["wh_suv", "wh_sedan"]
-    # Value board top-2: wh_sedan (#1, 85.0), wh_dmi (#2, 82.0)!
-    assert [x["sku"] for x in res["ranked_value"]] == ["wh_sedan", "wh_dmi"]
-    assert res["ranked_value"][0]["rank"] == 1
-    assert res["ranked_value"][0]["holiday_rank"] == 2
-    assert res["ranked_value"][1]["rank"] == 2
-    assert res["ranked_value"][1]["holiday_rank"] is None
+    assert [x["sku"] for x in res["ranked"]] == ["wh_suv", "wh_sedan"]
 
 
 def test_threshold_is_runtime_not_a_constant():
@@ -206,7 +196,7 @@ def test_search_id_paging_shop_filter_and_cash_price():
     assert keep_listing(normalized, today=TODAY)
 
     c_wuhan = compute_landed_costs("118608", city="武汉", api_logistics_yuan=0, api_plate_fee_yuan=500)
-    assert c_wuhan["is_local_wuhan"] is True and c_wuhan["landed_extra_yuan"] == 0
+    assert c_wuhan["is_local_wuhan"] is True and c_wuhan["landed_extra_yuan"] == 500
 
 
 def test_pipeline_snapshots_and_dry_run_do_not_touch_catalog():
@@ -303,7 +293,7 @@ def main() -> None:
         test_zhiying_maps_self_trade_and_rejects_marketing_copy,
         test_wuhan_only_hard_filters_reject_all_non_wuhan_shops,
         test_existing_library_is_strictly_wuhan_and_passes_hard_filter,
-        test_catalog_update_purges_non_wuhan_and_builds_dual_boards,
+        test_catalog_update_purges_non_wuhan_and_builds_single_board,
         test_threshold_is_runtime_not_a_constant,
         test_search_id_paging_shop_filter_and_cash_price,
         test_pipeline_snapshots_and_dry_run_do_not_touch_catalog,

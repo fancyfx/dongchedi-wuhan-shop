@@ -205,6 +205,8 @@ def is_zhiying(item: dict[str, Any] | str) -> bool:
 
 
 def non_zhiying_reason(item: dict[str, Any] | str) -> str | None:
+    if isinstance(item, dict) and ("寄售" in str(item.get("source_type_name")) or str(item.get("source_type")) == "4"):
+        return "consignment_conflict"
     if is_zhiying(item):
         return None
     return "not_zhiying_or_self_trade"
@@ -249,8 +251,6 @@ def plate_year_of(item: dict[str, Any], today: date | None = None) -> int | None
 
 
 def landed_extra_yuan_of(item: dict[str, Any]) -> int:
-    if str(item.get("shop_id") or "").strip() == WUHAN_SHOP_ID:
-        return 0
     raw = item.get("landed_extra_yuan")
     if raw not in (None, "") and not isinstance(raw, bool):
         try:
@@ -369,7 +369,7 @@ FILTER_META = {
     "shop_scope": "wuhan_local_only",
     "buyer_city": BUYER_CITY,
     "price_max_wan": MAX_PRICE_WAN,
-    "budget_basis": "武汉店本地全款现金价 ≤ 6.0 万（仅限武汉本店现车，免异地物流费）",
+    "budget_basis": "武汉店本地含服务费全款 ≤ 6.0 万（仅限武汉本店现车，免异地物流费）",
     "mileage_max_wan": MAX_MILEAGE_WAN,
     "age_max_years": MAX_AGE_YEARS,
     "require_zhiying": True,

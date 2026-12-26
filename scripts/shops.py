@@ -89,7 +89,7 @@ def compute_landed_costs(
         )
         plate_fee_diff_yuan = max(0, plate_service_fee_yuan - LOCAL_PLATE_FEE_YUAN)
 
-    landed_extra_yuan = logistics_fee_yuan + plate_fee_diff_yuan
+    landed_extra_yuan = logistics_fee_yuan + plate_service_fee_yuan
     return {
         "is_local_wuhan": is_local,
         "shop_short_name": shop_short_name,
@@ -104,4 +104,4 @@ def compute_landed_costs(
 
 
 def compute_landed_price_wan(base_price_wan: float, landed_extra_yuan: int | float) -> float:
-    return round(float(base_price_wan) + float(landed_extra_yuan or 0) / 10000.0, 2)
+    return round(float(base_price_wan) + float(landed_extra_yuan or 0) / 10000.0, 4)

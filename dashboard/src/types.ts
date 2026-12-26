@@ -7,6 +7,7 @@ export type DataIssue = {
 
 export type SortScores = {
   score_version?: string
+  contributions?: Record<string, number>
   mode?: string
   total_score?: number | null
   powertrain_score?: number
@@ -96,9 +97,17 @@ export type V3Profile = {
   reliability_notes: string[]
 }
 
-export type BoardKey = 'holiday' | 'value'
 
 export type Listing = {
+  evidence?: {
+    scores?: Record<string, number>
+    claims?: number | null
+    records?: number | null
+    transfer_count?: number | null
+    report_id?: string
+    defects?: string[]
+  }
+  veto_reasons?: string[]
   sku: string
   title: string
   price: number
@@ -129,22 +138,13 @@ export type Listing = {
   manufacturer?: string
   sale_status?: string
   total_score?: number | null
-  value_total_score?: number | null
   evaluation?: string
-  value_evaluation?: string
   rank?: number | null
-  holiday_rank?: number | null
-  value_rank?: number | null
-  wuhan_rank?: number | null
-  national_rank?: number | null
-  board_scope?: BoardKey | string
   sort_scores?: SortScores
-  value_sort_scores?: SortScores
   owner_reviews?: OwnerReviews
   specs?: Specs
   detailed_config?: Specs
   v3_profile?: V3Profile | null
-  value_profile?: V3Profile | null
   score_version?: string
   cash_price_wan?: number
   effective_price_wan?: number
@@ -169,31 +169,13 @@ export type ShopSummary = {
   top_count?: number
 }
 
-export type BoardMeta = {
-  key?: BoardKey
-  label?: string
-  subtitle?: string
-  data_file?: string
-  inventory_count?: number
-  on_sale_count?: number
-  reserved_count?: number
-  vetoed_count?: number
-  eligible_count?: number
-  ranked_count?: number
-  display_limit?: number
-  display_score_floor?: number | null
-}
-
 export type Meta = {
   shop_name?: string
   shop_id?: string
   buyer_city?: string
   shop_scope?: string
   shops?: ShopSummary[]
-  boards?: Partial<Record<BoardKey, BoardMeta>>
-  value_ranked_count?: number
-  value_eligible_count?: number
-  value_display_score_floor?: number | null
+  display_score_floor?: number | null
   pricing_policy?: string
   captured_at?: string
   ranked_at?: string
@@ -215,7 +197,6 @@ export type Meta = {
   display_limit?: number
   score_version?: string
   sort_weights?: Record<string, number>
-  sort_weights_value?: Record<string, number>
   sort_formula?: string
   notes?: string
   filter_pipeline?: string

@@ -23,18 +23,18 @@ import {
   type TodayMode,
   type TodayUpdates,
 } from './today'
-import type { BoardKey, Listing, Meta, PresetKey, SortKey } from './types'
+import type { Listing, Meta, PresetKey, SortKey } from './types'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 
-let holidayListings: Listing[] = []
-let valueListings: Listing[] = []
+let listings: Listing[] = []
 let meta: Meta | null = null
 let todayData: TodayUpdates = missingToday('尚未加载')
 let highlightSkus = new Set<string>()
 
+let reviewListings: Listing[] = []
+
 const state = {
-  board: 'holiday' as BoardKey,
   preset: 'all' as PresetKey,
   sort: 'recommend' as SortKey,
   q: '',
@@ -46,29 +46,11 @@ const state = {
 }
 
 function activeListings(): Listing[] {
-  return state.board === 'holiday' ? holidayListings : valueListings
+  return listings
 }
 
 function findListingBySku(sku: string): Listing | undefined {
-  return (
-    activeListings().find((x) => x.sku === sku) ||
-    holidayListings.find((x) => x.sku === sku) ||
-    valueListings.find((x) => x.sku === sku)
-  )
-}
-
-function boardFromSearch(search: string): BoardKey {
-  const value = new URLSearchParams(search).get('board')
-  return value === 'value' ? 'value' : 'holiday'
-}
-
-function setBoard(next: BoardKey) {
-  if (state.board === next) return
-  state.board = next
-  const url = new URL(location.href)
-  url.searchParams.set('board', next)
-  history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-  renderApp()
+  return listings.find(x => x.sku === sku)
 }
 
 function cashPrice(item: Listing): number {
@@ -220,22 +202,12 @@ function cardInnerHtml(item: Listing, hero = false): string {
     .join(' · ')
   const feats = (p?.feature_highlights || []).slice(0, hero ? 7 : 6)
 
-  const crossRankBadge =
-    state.board === 'holiday'
-      ? item.value_rank
-        ? `<span class="cross-rank-chip">保值榜#${item.value_rank}</span>`
-        : ''
-      : item.holiday_rank
-        ? `<span class="cross-rank-chip">假日榜#${item.holiday_rank}</span>`
-        : ''
-
   return `
     <article class="car-card ${hero ? 'hero-card' : ''} ${topClass} ${compared ? 'is-compared' : ''}" data-sku="${esc(item.sku)}">
       <div class="card-media" data-open-detail="${esc(item.sku)}">
         ${coverImgHtml(item)}
         <div class="media-top">
           <span class="rank-chip ${item.rank && item.rank <= 3 ? `top-${item.rank}` : ''}">#${rankNo}</span>
-          ${crossRankBadge}
           ${p?.archetype_badge ? `<span class="media-arch">${esc(p.archetype_badge)}</span>` : ''}
           ${isNewTop ? `<span class="today-new-chip">新进前10</span>` : ''}
           ${p?.discount_fold ? `<span class="fold-chip">${p.discount_fold}折</span>` : ''}
@@ -259,10 +231,11 @@ function cardInnerHtml(item: Listing, hero = false): string {
 
         <div class="price-block">
           <span class="cash-price">${effWan.toFixed(2)}<small>万</small></span>
-          <span class="price-tag-mini">全款现金价</span>
+          <span class="price-tag-mini">含费全款</span>
           ${p?.msrp_wan ? `<span class="msrp-info"><del>${p.msrp_wan.toFixed(2)}万</del>${p.saved_wan ? `<b class="saved-badge">省${p.saved_wan.toFixed(1)}万</b>` : ''}</span>` : ''}
         </div>
-        <div class="cost-breakdown local">武汉本店现车直提 · 免物流费（可现场举升验底盘）</div>
+        <div class="cost-breakdown local">骨架 ${item.evidence?.scores?.skeleton ?? '待核'} · 动力 ${item.evidence?.scores?.power ?? '待核'} · 底盘 ${item.evidence?.scores?.chassis ?? '待核'}</div>
+        ${item.score_warnings?.length ? `<div class="risk-line">复核 · ${esc(item.score_warnings.slice(0, 3).join('、'))}</div>` : ''}
 
         <div class="mech-bar">
           <span class="gb-badge ${gearboxClass(p?.gearbox_tier)}">${esc(p?.gearbox_label || '自动')}</span>
@@ -278,7 +251,7 @@ function cardInnerHtml(item: Listing, hero = false): string {
 
         <div class="card-actions">
           <button type="button" class="btn-report" data-open-detail="${esc(item.sku)}">顾问报告 &amp; 验车</button>
-          <a class="btn-ghost" href="?sku=${encodeURIComponent(item.sku)}">参配</a>
+          <a class="btn-ghost" href="?sku=${encodeURIComponent(item.sku)}&amp;spec=${encodeURIComponent(item.specs?.live_spec_id ?? '')}">参配</a>
           <a class="btn-ghost" href="${esc(item.detail_url)}" target="_blank" rel="noopener noreferrer">原车 ↗</a>
         </div>
       </div>
@@ -286,27 +259,18 @@ function cardInnerHtml(item: Listing, hero = false): string {
 }
 
 function mastheadHtml(): string {
-  const isHoliday = state.board === 'holiday'
-  const bMeta = isHoliday ? meta?.boards?.holiday : meta?.boards?.value
-
-  const activeOnSale = bMeta?.on_sale_count ?? meta?.on_sale_count ?? '—'
-  const activeVetoed = bMeta?.vetoed_count ?? meta?.vetoed_count ?? '—'
-  const activeReserved = bMeta?.reserved_count ?? meta?.reserved_count ?? 0
-  const activeEligible = bMeta?.eligible_count ?? meta?.library_scored_count
+  const activeOnSale = meta?.on_sale_count ?? '—'
+  const activeEligible = meta?.library_scored_count
   const currentList = activeListings()
   const rankedCnt = currentList.length
-  const floor = bMeta?.display_score_floor
+  const floor = meta?.display_score_floor
   const todayBadge = todayData.has_snapshot
     ? todayData.counts.added + todayData.counts.updated_price + todayData.counts.removed_sold
     : 0
 
-  const eyebrow = 'DONGCHEDI WUHAN STORE (118608) · DUAL ADVISOR BOARDS'
-  const heading = isHoliday
-    ? `视角一 · 节假日长停大空间高配榜 Top ${rankedCnt || 30}`
-    : `视角二 · 日常通勤保值硬通货榜 Top ${rankedCnt || 30}`
-  const lead = isHoliday
-    ? '仅收录懂车帝武汉本店现车。针对“只在节假日开 + 大空间 + 高配置 + 维修省心”定制：禁纯电插混与冷门豪车，重奖 6AT/多点电喷耐静置总成与 L2/360/电尾门长途高配。'
-    : '仅收录懂车帝武汉本店现车。针对“日常高频通勤 + 零故障省油 + 三年后高残值”定制：轿/SUV同台竞技，优选创驰蓝天/TNGA/爱信6AT/通用9AT及准新DM-i流通硬通货。'
+  const eyebrow = 'DONGCHEDI · WUHAN 118608 / V5'
+  const heading = `武汉店节假日家庭用车榜 · Top ${rankedCnt}`
+  const lead = '综合检测记录、维护便利、乘坐装载和安全配置。含费全款不超过 6 万，保险另核。'
 
   return `
     <header class="masthead">
@@ -317,50 +281,19 @@ function mastheadHtml(): string {
           <p class="lead">${lead}</p>
         </div>
         <div class="masthead-actions">
-          <button type="button" class="action-pill" id="btn-open-methodology">双榜逻辑</button>
+          <button type="button" class="action-pill" id="btn-open-methodology">排名规则</button>
           <button type="button" class="action-pill accent" id="btn-open-today">
             今日变动${todayBadge > 0 ? `<span class="action-count">${todayBadge}</span>` : ''}
           </button>
         </div>
       </div>
 
-      <nav class="board-switcher" role="tablist" aria-label="切换选车视角榜单">
-        <button
-          type="button"
-          role="tab"
-          aria-selected="${isHoliday ? 'true' : 'false'}"
-          class="board-tab ${isHoliday ? 'active' : ''}"
-          data-board="holiday"
-        >
-          <span class="bt-main">
-            <strong>节假日大空间高配榜</strong>
-            <span class="bt-count">Top ${holidayListings.length}</span>
-          </span>
-          <span class="bt-sub">大空间 · 高配智驾 · 耐长停好修</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected="${!isHoliday ? 'true' : 'false'}"
-          class="board-tab ${!isHoliday ? 'active' : ''}"
-          data-board="value"
-        >
-          <span class="bt-main">
-            <strong>日常保值硬通货榜</strong>
-            <span class="bt-count">Top ${valueListings.length}</span>
-          </span>
-          <span class="bt-sub">三大件稳 · 低耗省心 · 高残值流通</span>
-        </button>
-      </nav>
-
       <div class="funnel-strip" aria-label="武汉本店清洗漏斗">
-        <span class="funnel-chip">武汉本店在售 <b>${activeOnSale}</b></span>
-        <span class="funnel-sep">→</span>
-        <span class="funnel-chip veto">专项否决 <b>-${activeVetoed}</b></span>
-        ${activeReserved > 0 ? `<span class="funnel-sep">→</span><span class="funnel-chip muted">锁单藏 <b>${activeReserved}</b></span>` : ''}
+        <span class="funnel-chip">预算内现车 <b>${activeOnSale}</b></span>
+        <span class="funnel-chip veto">待复检 <b>${reviewListings.length}</b></span>
         ${activeEligible != null ? `<span class="funnel-sep">→</span><span class="funnel-chip">合格参评 <b>${activeEligible}</b></span>` : ''}
         <span class="funnel-sep">→</span>
-        <span class="funnel-chip final">${isHoliday ? '假日榜' : '保值榜'} <b>Top ${rankedCnt}</b>${floor != null ? `（≥${Number(floor).toFixed(1)}分）` : ''}</span>
+        <span class="funnel-chip final">展示 <b>Top ${rankedCnt}</b>${floor != null ? `（≥${Number(floor).toFixed(1)}分）` : ''}</span>
         <span class="funnel-time">更新 ${esc(fmtTime(meta?.ranked_at))}</span>
       </div>
     </header>`
@@ -374,7 +307,7 @@ function stickyBarHtml(shown: Listing[]): string {
     ['suv', `SUV ${counts.suv}`],
     ['sedan', `轿车 ${counts.sedan}`],
     ['at', `AT/电混 ${counts.at}`],
-    ['l2', `L2智驾 ${counts.l2}`],
+    ['l2', `车道辅助 ${counts.l2}`],
     ['lowmile', `4万km内 ${counts.lowmile}`],
     ['under5', `5万内 ${counts.under5}`],
   ]
@@ -410,7 +343,7 @@ function stickyBarHtml(shown: Listing[]): string {
             <option value="powertrain" ${state.sort === 'powertrain' ? 'selected' : ''}>三大件最稳</option>
             <option value="config" ${state.sort === 'config' ? 'selected' : ''}>高配优先</option>
             <option value="discount" ${state.sort === 'discount' ? 'selected' : ''}>折数最低</option>
-            <option value="price" ${state.sort === 'price' ? 'selected' : ''}>现金价最低</option>
+            <option value="price" ${state.sort === 'price' ? 'selected' : ''}>含费价最低</option>
             <option value="mileage" ${state.sort === 'mileage' ? 'selected' : ''}>里程最低</option>
           </select>
           <button type="button" class="filter-sheet-btn ${activeFilterCount > 0 ? 'has-active' : ''}" id="btn-open-filter">
@@ -451,9 +384,9 @@ function drawerHostHtml(shownCount: number): string {
   if (state.drawerMode === 'detail' && state.activeSku) {
     const item = findListingBySku(state.activeSku)
     if (item) {
-      const boardLbl = state.board === 'holiday' ? '节假日大空间榜' : '日常保值硬通货榜'
+      const boardLbl = '节假日大空间榜'
       title = `顾问深度报告 · ${boardLbl} #${String(item.rank ?? '—').padStart(2, '0')}`
-      body = renderDetailDrawerBody(item, state.board)
+      body = renderDetailDrawerBody(item)
       extraCls = 'wide'
     }
   } else if (state.drawerMode === 'compare') {
@@ -464,9 +397,8 @@ function drawerHostHtml(shownCount: number): string {
     body = renderCompareDrawerBody(selected)
     extraCls = 'extra-wide'
   } else if (state.drawerMode === 'filter') {
-    title = state.board === 'holiday' ? '节假日大空间榜筛选与排序' : '日常保值硬通货榜筛选与排序'
+    title = '节假日大空间榜筛选与排序'
     body = renderFilterSheetBody({
-      board: state.board,
       q: state.q,
       priceMax: state.priceMax,
       sort: state.sort,
@@ -475,11 +407,11 @@ function drawerHostHtml(shownCount: number): string {
     })
     extraCls = 'compact-sheet'
   } else if (state.drawerMode === 'methodology') {
-    title = 'V4 武汉本店双视角选车方法论'
+    title = 'V5 武汉本店选车方法论'
     body = renderMethodologyModalBody()
     extraCls = 'wide'
   } else if (state.drawerMode === 'today') {
-    const allBoardSkus = new Set([...holidayListings.map((x) => x.sku), ...valueListings.map((x) => x.sku)])
+    const allBoardSkus = new Set([...listings.map((x) => x.sku)])
     title = '武汉店每日库存与价格对账日志'
     body = renderTodayPanel({
       data: todayData,
@@ -506,8 +438,7 @@ function drawerHostHtml(shownCount: number): string {
 }
 
 function renderCatalogSection(shown: Listing[]): string {
-  const isHoliday = state.board === 'holiday'
-  const boardName = isHoliday ? '节假日大空间高配榜' : '日常保值硬通货榜'
+  const boardName = '家庭用车榜'
   const totalInBoard = activeListings().length
   if (!shown.length) {
     return `
@@ -526,8 +457,8 @@ function renderCatalogSection(shown: Listing[]): string {
   return `
     <section class="podium-section">
       <div class="sec-head">
-        <h2>${isHoliday ? '假日大空间高配榜 · 顾问头号三甲' : '日常保值硬通货榜 · 顾问头号三甲'}</h2>
-        <span>${isHoliday ? '武汉店现车 × 大空间高配 × 耐长期静置好修' : '武汉店现车 × 零故障三大件 × 二手高残值硬通货'}</span>
+        <h2>优先约看</h2>
+        <span>点击顾问报告查看检测图注和复检项</span>
       </div>
       <div class="podium-lead">${cardInnerHtml(top1, true)}</div>
       <div class="podium-runners">${top23.map((x) => cardInnerHtml(x, false)).join('')}</div>
@@ -555,11 +486,15 @@ function renderApp() {
       ${todayModeFromSearch(location.search) === 'fixture' ? fixtureBannerHtml() : ''}
       ${stickyBarHtml(shown)}
       <main id="catalog-main">${renderCatalogSection(shown)}</main>
+      ${reviewListings.length ? `<details class="review-list">
+        <summary>待复检 · ${reviewListings.length} 辆（不计入推荐榜）</summary>
+        ${reviewListings.map(x => `<div><strong>${esc(x.title)}</strong> · ${esc(x.sku)} · <a href="${esc(x.detail_url)}" target="_blank" rel="noopener noreferrer">查看车源</a>
+          <p>${esc(x.veto_reasons?.join('、') || '需确认检测资料')}</p></div>`).join('')}
+      </details>` : ''}
       <footer class="site-footer">
-        <span>懂车帝汽车商城·武汉店（118608）本地现车双视角严选 + 汽车之家实测参配</span>
+        <span>懂车帝汽车商城·武汉店（118608）本地现车严选 + 汽车之家款型参配</span>
         <span class="footer-links">
-          <a href="/data/listings-ranked-holiday.json" target="_blank" rel="noopener noreferrer">假日大空间榜 JSON</a>
-          <a href="/data/listings-ranked-value.json" target="_blank" rel="noopener noreferrer">日常保值榜 JSON</a>
+          <a href="/data/listings-ranked.json" target="_blank" rel="noopener noreferrer">家庭用车榜 JSON</a>
           <a href="/data/meta.json" target="_blank" rel="noopener noreferrer">Meta</a>
           <a href="/data/today-updates.json" target="_blank" rel="noopener noreferrer">今日变动 JSON</a>
         </span>
@@ -583,13 +518,6 @@ function toggleCompare(sku: string) {
 }
 
 function bindEvents() {
-  document.querySelectorAll<HTMLButtonElement>('[data-board]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const next = btn.dataset.board === 'value' ? 'value' : 'holiday'
-      setBoard(next)
-    })
-  })
-
   document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.preset = (btn.dataset.preset as PresetKey) || 'all'
@@ -644,7 +572,7 @@ function bindEvents() {
     renderApp()
   })
 
-  const sheetBoardLbl = state.board === 'holiday' ? '假日榜' : '保值榜'
+  const sheetBoardLbl = '家庭用车榜'
   const sheetQ = document.getElementById('sheet-q') as HTMLInputElement | null
   sheetQ?.addEventListener('input', () => {
     state.q = sheetQ.value
@@ -794,7 +722,7 @@ async function pullToday(): Promise<TodayUpdates> {
 }
 
 function applyToday(next: TodayUpdates) {
-  todayData = reconcileToday(next, holidayListings, [])
+  todayData = reconcileToday(next, listings, [])
   highlightSkus = new Set(todayData.highlights.map((item) => item.sku))
 }
 
@@ -819,23 +747,22 @@ async function boot() {
     await renderConfigPage(app)
     return
   }
-  app.innerHTML = `<div class="loading-screen">正在加载武汉本店双视角严选展厅…</div>`
+  app.innerHTML = `<div class="loading-screen">正在加载武汉本店严选展厅…</div>`
   try {
     const params = new URLSearchParams(location.search)
-    state.board = boardFromSearch(location.search)
     const tabParam = params.get('tab')
     if (tabParam === 'today') state.drawerMode = 'today'
     const todayPromise = pullToday()
-    const [holRes, valRes, metaRes] = await Promise.all([
-      fetch('/data/listings-ranked-holiday.json').then((r) => (r.ok ? r : fetch('/data/listings-ranked.json'))),
-      fetch('/data/listings-ranked-value.json').then((r) => (r.ok ? r : fetch('/data/listings-ranked-wuhan.json'))),
+    const [holRes, metaRes, reviews] = await Promise.all([
+      fetch('/data/listings-ranked.json'),
       fetch('/data/meta.json'),
+      fetch('/data/listings-review.json').then(r => r.ok ? r.json() : []).catch(() => []),
     ])
-    if (!holRes.ok) throw new Error(`listings-ranked-holiday.json HTTP ${holRes.status}`)
+    if (!holRes.ok) throw new Error(`listings-ranked.json HTTP ${holRes.status}`)
     if (!metaRes.ok) throw new Error(`meta.json HTTP ${metaRes.status}`)
-    holidayListings = (await holRes.json()).slice(0, 30)
-    valueListings = valRes.ok ? (await valRes.json()).slice(0, 30) : holidayListings
+    listings = (await holRes.json()).slice(0, 30)
     meta = await metaRes.json()
+    reviewListings = Array.isArray(reviews) ? reviews : []
     applyToday(await todayPromise)
     renderApp()
   } catch (err) {
