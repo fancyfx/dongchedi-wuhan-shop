@@ -42,3 +42,24 @@
   .pref-panel { padding: 12px; }
   .pref-name a { margin-left: 0; }
 }
+.pref-name .pref-tier.good { background: var(--racing); color: white; }
+.pref-name .pref-tier.fair { background: #e7effa; color: #214f84; }
+.pref-name .pref-tier.premium { background: #fff1db; color: #894411; }
+.pref-bands {
+  width: 100%;
+  max-width: 640px;
+  margin: 8px 0 12px;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pref-bands caption { padding: 4px 0; text-align: left; }
+.pref-bands thead { color: var(--racing); background: var(--racing-soft); }
+.pref-bands th, .pref-bands td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.pref-bands th:first-child { text-align: left; }
+.pref-bands th:not(:first-child) { white-space: nowrap; }
+.pref-bands tbody th { font-weight: 500; }
+@media (max-width: 420px) {
+  .pref-bands { font-size: 12px; }
+  .pref-bands th, .pref-bands td { padding: 5px 4px; }
+}

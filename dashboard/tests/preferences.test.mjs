@@ -24,27 +24,72 @@ function car() {
   }
 }
 
-test('unranked exact trims, both drivetrains and price thresholds', () => {
+function setPrice(x, cash, total = cash + 500) {
+  x.cash_price_wan = cash / 10000
+  Object.assign(x.evidence, { cash_yuan: cash, total_yuan: total })
+  return x
+}
+
+function premiumCar() {
   const x = car()
-  assert.equal(selectPreferences([x]).ready.length, 1)
-  for (const [title, id, alt] of [
-    ['哈弗H6 2021款 第三代 2.0T 自动两驱Max版', 49472, false],
-    ['哈弗H6 2021款 第三代 2.0T 自动四驱Max版', 49471, false],
-    ['瑞虎8 PLUS 2021款 290TGDI DCT豪享版', 47693, false],
-    ['瑞虎8 PLUS 2021款 290TGDI DCT豪耀版 6座', 51713, false],
-    ['长安CS75 PLUS 2021款 2.0T 自动旗舰型', 47187, true],
-    ['博越 2022款 博越X 1.8TD DCT智尊型', 53092, true],
+  Object.assign(x, { plate_date: '2021-07-01', mileage_wan: 4 })
+  Object.assign(x.evidence, {
+    transfer_count: 1, claims: 0, records: 3,
+    scores: { skeleton: 95, power: 95, chassis: 95 },
+  })
+  return setPrice(x, 53900)
+}
+
+test('inclusive thresholds by trim, with a one-yuan boundary on each side', () => {
+  for (const [title, id, alt, good, fair, premium] of [
+    ['哈弗H6 2021款 第三代 1.5T 自动两驱Max', 47113, false, 49000, 53000, 55000],
+    ['哈弗H6 2021款 第三代 2.0T 自动两驱Max版', 49472, false, 51000, 55000, 57000],
+    ['哈弗H6 2021款 第三代 2.0T 自动四驱Max版', 49471, false, 51000, 55000, 57000],
+    ['瑞虎8 PLUS 2021款 290TGDI DCT豪享版', 47693, false, 51000, 55000, 57000],
+    ['瑞虎8 PLUS 2021款 290TGDI DCT豪耀版 6座', 51713, false, 53000, 56000, 58000],
+    ['长安CS75 PLUS 2021款 2.0T 自动旗舰型', 47187, true, 51000, 54000, 56000],
+    ['博越 2022款 博越X 1.8TD DCT智尊型', 53092, true, 49000, 52000, 54000],
+    ['哈弗大狗 2021款 1.5T 两驱边牧版', 47476, true, 49000, 52000, 54000],
   ]) {
+    const x = premiumCar()
     x.title = x.specs.catalog_title = title
     x.specs.live_spec_id = id
-    x.cash_price_wan = 5.3
-    Object.assign(x.evidence, { cash_yuan: 53000, total_yuan: 53500 })
-    assert.equal(selectPreferences([x]).ready[0].alternative, alt)
-    x.cash_price_wan = 5.31
-    x.evidence.cash_yuan = 53100
-    assert.equal(selectPreferences([x]).ready.length, 0)
-    assert.equal(selectPreferences([x]).pending.length, alt ? 0 : 1)
+    for (const [price, tier] of [[good - 1, 'good'], [good, 'good'], [good + 1, 'fair'],
+      [fair, 'fair'], [fair + 1, 'premium'], [premium, 'premium']]) {
+      const result = selectPreferences([setPrice(x, price)]).ready[0]
+      assert.equal(result.alternative, alt)
+      assert.equal(result.tier, tier, title + ' ' + price)
+    }
+    const { ready, pending } = selectPreferences([setPrice(x, premium + 1)])
+    assert.equal(ready.length, 0)
+    assert.equal(pending.length, alt ? 0 : 1)
+    if (!alt) assert.equal(pending[0].tier, null)
   }
+})
+
+test('the fee-inclusive ceiling and ordinary safety checks apply in every band', () => {
+  for (const cash of [48000, 51000, 54000]) {
+    const x = premiumCar()
+    assert.equal(selectPreferences([setPrice(x, cash, 60000)]).ready.length, 1)
+    assert.equal(checkPreference(setPrice(x, cash, 60001)).tier, null)
+    x.evidence.defects = ['行李舱底板水渍']
+    assert.equal(checkPreference(setPrice(x, cash)).tier, null)
+  }
+})
+
+test('premium requires affirmative evidence, falling into fair territory restores eligibility', () => {
+  for (const patch of [
+    { mileage_wan: 4.01 }, { mileage_wan: 0 },
+    ...[{transfer_count:2}, {transfer_count:null}, {claims:1}, {claims:null}, {records:2}, {records:null},
+      {scores:{skeleton:94,power:99,chassis:99}}, {defects:['左前悬挂锈蚀']}, {defects:['顶棚改装']}]
+      .map(e => ({evidence:{ ...premiumCar().evidence, ...e }})),
+  ]) {
+    const x = { ...premiumCar(), ...patch }
+    assert.equal(checkPreference(x).tier, null)
+    assert.equal(checkPreference(setPrice(x, 53000)).tier, 'fair')
+  }
+  assert.equal(checkPreference(setPrice(car(), 52900)).tier, 'fair')
+  assert.equal(checkPreference({ ...premiumCar(), plate_date: '2021-06-30' }).tier, 'premium')
 })
 
 test('do not infer eligibility from the series or an unrelated SKU', () => {
@@ -83,14 +128,14 @@ test('only verified 2021 1.5T front-drive Border Collie trims qualify as alterna
     x.specs.catalog_title = '长城大狗 2021款 1.5T DCT两驱' + grade
     x.specs.live_spec_id = id
     assert.equal(checkPreference(x).alternative, true)
-    assert.equal(checkPreference(x).limit, 51000)
+    assert.equal(checkPreference(x).band.fair, 52000)
     for (const defect of ['水箱框架变形（非拆卸）', '右前翼子板骨架变形']) {
       assert.equal(checkPreference({ ...x, evidence: { ...x.evidence, defects: [defect] } }), null)
     }
     assert.equal(checkPreference({ ...x, title: title.replace('两驱', '四驱') }), null)
     assert.equal(checkPreference({ ...x, title: title.replace('边牧', '拉布拉多') }), null)
-    x.cash_price_wan = 5.11
-    x.evidence.cash_yuan = 51100
+    assert.equal(checkPreference(setPrice(x, 51100)).tier, 'fair')
+    setPrice(x, 52001)
     assert.equal(checkPreference(x), null)
   }
 })
